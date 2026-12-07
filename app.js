@@ -110,10 +110,11 @@ function render(el, defs, d) {
     const { def, f } = metricDef(raw);
     const v = f(d[def.key]), st = state(def, v), tile = el.children[i];
     tile.className = "tile " + st;
-    tile.querySelector(".l").innerHTML = def.label + icon(st);
+    const setH = (n, h) => { if (n.dataset.h !== h) { n.dataset.h = h; n.innerHTML = h; } };
+    setH(tile.querySelector(".l"), def.label + icon(st));
     const deg = def.unit === "°F" || def.unit === "°C";
     const unit = !def.unit || def.unit === "$" ? "" : deg ? `<small>${def.unit[1]}</small>` : `<small>${def.unit}</small>`;
-    tile.querySelector(".v").innerHTML = fmt(def, v) + (v != null && deg ? "°" : "") + (v != null ? unit : "");
+    setH(tile.querySelector(".v"), fmt(def, v) + (v != null && deg ? "°" : "") + (v != null ? unit : ""));
   });
 }
 
@@ -230,3 +231,41 @@ function check() {
   out.innerHTML = html + `<p class="fine">Results come from the open vehicle database Shotgun uses. Real support can vary by engine and trim; the beta will tell.</p>`;
   out.classList.add("show");
 }
+
+// ---------- motion: scroll reveal, cursor-follow highlight, hero tilt, value flash ----------
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const liftSel = ".cards article,.feat-grid>div,.plan,.strip div,.opt,.signup,.result,.faq details,.real-grid figure,.any-app";
+  document.querySelectorAll(liftSel).forEach(el => {
+    el.classList.add("lift");
+    if (!el.classList.contains("reveal")) el.classList.add("reveal");
+    el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  });
+  document.querySelectorAll("section > h2, section > .sub, .table-wrap, .picker").forEach(el => el.classList.add("reveal"));
+  if (reduce || !("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(el => el.classList.add("in")); }
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
+  }
+  const img = document.querySelector(".hero-photo img");
+  if (img && !reduce) {
+    const box = img.parentElement;
+    box.addEventListener("pointermove", e => {
+      const r = box.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      img.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg) scale(1.02)`;
+    });
+    box.addEventListener("pointerleave", () => img.style.transform = "");
+  }
+  if (!reduce) new MutationObserver(ms => ms.forEach(m => {
+    const v = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+    const el = v && v.closest(".v");
+    if (el && el.closest(".grid9")) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  })).observe(document.querySelector(".grid9"), { childList: true, subtree: true, characterData: true });
+})();

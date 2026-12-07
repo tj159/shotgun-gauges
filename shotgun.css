@@ -280,3 +280,56 @@ section{scroll-margin-top:80px}
 .tile .v{overflow:hidden;text-overflow:clip}
 .switches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.units .seg{font-size:14px}
 .strip b{margin-bottom:2px}
+
+/* ===== comparison visuals ===== */
+.any-app{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;padding:26px;border-radius:var(--r);margin-bottom:18px;
+  background:linear-gradient(135deg,rgba(10,132,255,.18),rgba(52,199,89,.10));border:1px solid rgba(10,132,255,.4);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.any-app h3{font-size:24px;margin-bottom:8px}
+.any-app p{color:var(--soft);margin:0}
+.any-app-icons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.any-app-icons span{padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);font-weight:600;font-size:14px}
+.any-app-icons .sg{background:var(--accent);color:#111;border-color:transparent}
+@media (max-width:760px){.any-app{grid-template-columns:1fr}}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.opt{margin:0;border-radius:22px;overflow:hidden;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.opt img,.opt svg{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0c1118}
+.opt figcaption{padding:12px 14px;font-size:13px;color:var(--soft)}
+.opt figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.opt.us{border-color:rgba(10,132,255,.7);box-shadow:0 0 0 1px rgba(10,132,255,.4),0 18px 50px rgba(10,132,255,.22)}
+@media (max-width:1000px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+tr.hl td{background:rgba(255,214,10,.06)}
+
+/* ===== motion ===== */
+.reveal{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.lift{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;will-change:transform}
+.lift::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 60%)}
+.lift:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 24px 60px rgba(0,0,0,.45)}
+.lift:hover::after{opacity:1}
+.btn{position:relative;overflow:hidden;transition:transform .2s,filter .2s,box-shadow .2s}
+.btn::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transition:left .6s}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover::before{left:130%}
+.btn:active{transform:scale(.97)}
+.nav nav a{position:relative}
+.nav nav a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;border-radius:2px;background:var(--tint);transform:scaleX(0);transition:transform .25s}
+.nav nav a:hover::after{transform:scaleX(1)}
+.chip,.seg,.tab{transition:background .25s,color .25s,transform .15s}
+.chip:hover{transform:translateY(-1px);color:var(--ink)}
+.hero-photo{perspective:1200px}
+.hero-photo img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.tile{transition:background .5s,border-color .5s}
+.tile .v.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{text-shadow:0 0 14px rgba(255,255,255,.55)}100%{text-shadow:none}}
+.iphone,.carplay{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.stage:hover .iphone,.stage:hover .carplay{transform:translateY(-4px)}
+.demo-card .led{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 18px var(--ok);opacity:.7}}
+.hero h1{background:linear-gradient(100deg,#fff 30%,#b9dcff 50%,#fff 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.lift,.btn,.hero-photo img{transition:none}.hero h1,.demo-card .led{animation:none}.tile .v.flash{animation:none}}
+.opt.us img{object-position:60% 88%}

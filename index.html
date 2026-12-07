@@ -45,16 +45,10 @@
     </div>
     <p class="fine">Works with most cars from 1996 on and a ~$30 Bluetooth adapter. First 30 days free.</p>
   </div>
-  <div class="hero-art">
-    <div class="carplay mini" aria-hidden="true">
-      <div class="map"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M-10 170 C 80 150, 120 90, 190 80 S 280 30, 320 20" class="road"/><path d="M-10 170 C 80 150, 120 90, 190 80 S 280 30, 320 20" class="lane"/></svg><span class="pin"></span></div>
-      <div class="tiles" data-tiles="hero"></div>
-    </div>
-    <div class="phone mini" aria-hidden="true">
-      <div class="lock-time">9:41</div>
-      <div class="live" data-tiles="lock"></div>
-    </div>
-  </div>
+  <figure class="hero-photo">
+    <img src="media/carplay-tundra.webp" alt="Shotgun's gauges on the CarPlay screen of a 2014 Toyota Tundra, next to Maps and Now Playing" width="1000" height="1333">
+    <figcaption>Real photo: CarPlay in our 2014 Tundra, cold morning.</figcaption>
+  </figure>
 </section>
 
 <section class="strip">
@@ -68,9 +62,9 @@
 <section id="demo" class="demo">
   <p class="eyebrow">Try it</p>
   <h2>Take it for a drive</h2>
-  <p class="sub">This is a simulated drive with realistic numbers. Pick who you are, then tap around the phone or switch to CarPlay.</p>
+  <p class="sub">The same screens as the app, running a simulated drive. Pick who you are, then tap around or switch to the Lock Screen and CarPlay.</p>
 
-  <div class="chips" role="tablist" id="presets">
+  <div class="chips" id="presets">
     <button class="chip on" data-preset="tow">Towing</button>
     <button class="chip" data-preset="eco">Hypermiler</button>
     <button class="chip" data-preset="volt">Electrical gremlins</button>
@@ -78,74 +72,112 @@
   </div>
 
   <div class="device-switch">
-    <button class="seg on" data-device="phone">iPhone</button>
+    <button class="seg on" data-device="phone">App</button>
+    <button class="seg" data-device="lock">Lock Screen</button>
     <button class="seg" data-device="carplay">CarPlay</button>
   </div>
 
   <div class="stage">
-    <div class="phone big" id="phone">
-      <div class="notch"></div>
-      <div class="screen">
-        <div class="appbar"><span id="appTitle">Dashboard</span><span class="dot ok" id="linkDot" title="Adapter connected"></span></div>
+    <!-- iPhone app -->
+    <div class="iphone" id="dev-phone">
+      <div class="island"></div>
+      <div class="app">
+        <div class="status"><span>9:41</span><span class="sb">▮▮▮ ◠ ▭</span></div>
 
         <div class="view on" data-view="dash">
+          <div class="navbar"><span></span><b>Shotgun</b><span class="glassbtn">Edit</span></div>
+          <div class="card demo-card"><span class="led"></span><div><b>Demo drive</b><small>Simulated data, no adapter needed</small></div><span class="glassbtn">Stop</span></div>
           <div class="grid9" data-tiles="phone"></div>
-          <p class="hint" id="presetHint"></p>
+          <p class="apphint" id="presetHint"></p>
+          <button class="card code-banner" data-goto="codes"><span class="engine">●</span><div><b>1 trouble code</b><small>P0455 · EVAP System Leak Detected (large leak)</small></div><span class="chev">›</span></button>
+        </div>
+
+        <div class="view" data-view="live">
+          <div class="bigtitle">Live Data</div>
+          <div class="search">Tap + to put a value on your dashboard.</div>
+          <div class="section-h">Engine</div>
+          <div class="livelist" id="liveList"></div>
         </div>
 
         <div class="view" data-view="codes">
-          <div class="code-card">
+          <div class="bigtitle">Codes</div>
+          <div class="card code-card">
             <div class="code-row"><span class="code">P0455</span><span class="sev warn">Check soon</span></div>
-            <h4>Large leak in the fuel vapor system</h4>
-            <p>Most often a loose or worn gas cap. Tighten it until it clicks, drive a day or two, and the light usually goes off by itself.</p>
+            <h4>EVAP System Leak Detected (large leak)</h4>
+            <p>Most often a loose or worn gas cap. Tighten it until it clicks and drive a day or two; the light usually goes off by itself.</p>
             <button class="pill" id="clearBtn">Clear code</button>
             <p class="small" id="clearNote">Clear it after you've fixed the cause. Clearing doesn't fix anything by itself.</p>
           </div>
-          <div class="code-card muted">
+          <div class="card code-card">
             <div class="code-row"><span class="code">Readiness</span><span class="sev ok">6 of 7 ready</span></div>
-            <p>Evaporative system monitor hasn't finished yet. That's normal right after a code was cleared.</p>
+            <p>The evaporative system monitor hasn't finished yet. That's normal right after a code was cleared.</p>
           </div>
         </div>
 
-        <div class="view" data-view="drives">
-          <div class="drive">
+        <div class="view" data-view="log">
+          <div class="bigtitle">Logbook</div>
+          <div class="section-h">Drives</div>
+          <div class="card drive">
             <div class="drive-top"><b>This morning</b><span class="score">82</span></div>
             <div class="drive-grid"><span>18.4 mi</span><span>0.9 gal</span><span>$3.12</span><span>20.4 mpg</span></div>
             <button class="pill tag" data-tag>Mark as business</button>
           </div>
-          <div class="drive">
+          <div class="card drive">
             <div class="drive-top"><b>Yesterday</b><span class="score mid">71</span></div>
             <div class="drive-grid"><span>42.0 mi</span><span>2.6 gal</span><span>$8.95</span><span>16.2 mpg</span></div>
             <button class="pill tag on" data-tag>Business</button>
           </div>
-          <div class="service"><b>Oil change</b> due in 1,240 mi</div>
+          <div class="section-h">Service</div>
+          <div class="card service"><b>Oil change</b><span>due in 1,240 mi</span></div>
         </div>
 
-        <div class="view" data-view="lock">
-          <div class="lockscreen">
-            <div class="lock-time big">9:41</div>
-            <div class="lock-date">Monday, December 7</div>
-            <div class="live" data-tiles="lock2"></div>
-            <div class="notif"><b>Shotgun</b><span>Drive finished: 18.4 mi, $3.12, 20.4 mpg. Score 82.</span></div>
-          </div>
-        </div>
-
-        <div class="tabbar">
-          <button class="tab on" data-tab="dash">Dashboard</button>
-          <button class="tab" data-tab="codes">Codes</button>
-          <button class="tab" data-tab="drives">Drives</button>
-          <button class="tab" data-tab="lock">Lock Screen</button>
-        </div>
+        <nav class="tabbar">
+          <button class="tab on" data-tab="dash"><i>◔</i>Dashboard</button>
+          <button class="tab" data-tab="live"><i>∿</i>Live Data</button>
+          <button class="tab" data-tab="codes"><i>⚙</i>Codes</button>
+          <button class="tab" data-tab="log"><i>▤</i>Logbook</button>
+        </nav>
       </div>
     </div>
 
-    <div class="carplay big" id="carplay" hidden>
-      <div class="cp-side"><span></span><span></span><span></span></div>
-      <div class="map"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M-10 180 C 60 160, 110 110, 170 100 S 260 40, 320 30" class="road"/><path d="M-10 180 C 60 160, 110 110, 170 100 S 260 40, 320 30" class="lane"/></svg><span class="pin"></span><div class="eta">I-70 W · 12 min</div></div>
-      <div class="tiles" data-tiles="carplay"></div>
+    <!-- Lock Screen -->
+    <div class="iphone" id="dev-lock" hidden>
+      <div class="island"></div>
+      <div class="lockscreen">
+        <div class="status"><span>US Mobile</span><span class="sb">◠ ▭</span></div>
+        <div class="lock-date">Monday, December 7</div>
+        <div class="lock-time">9:41</div>
+        <div class="la-panel"><div class="la-grid" data-tiles="lock"></div><span class="demo-badge">DEMO</span></div>
+        <div class="notif"><b>Shotgun</b><span>Drive finished: 18.4 mi · $3.12 · 20.4 mpg · score 82</span><span class="actions"><em>Business</em><em>Personal</em></span></div>
+      </div>
+    </div>
+
+    <!-- CarPlay -->
+    <div class="carplay" id="dev-carplay" hidden>
+      <div class="cp-dock"><span class="cp-time">9:41</span><i></i><i></i><i></i><i class="grid"></i></div>
+      <div class="cp-map">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e8ece6"/><path d="M0 220 Q 120 200 180 140 T 400 40" stroke="#fff" stroke-width="18" fill="none"/><path d="M0 220 Q 120 200 180 140 T 400 40" stroke="#c9d3dc" stroke-width="2" fill="none"/><path d="M60 0 L 140 300" stroke="#fff" stroke-width="10"/><path d="M260 0 Q 240 150 300 300" stroke="#fff" stroke-width="8" fill="none"/><path d="M0 260 Q 60 250 100 300" fill="#bcd7ea"/><path d="M0 220 Q 120 200 180 140" stroke="#1e6bff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="180" cy="140" r="8" fill="#1e6bff" stroke="#fff" stroke-width="3"/></svg>
+      </div>
+      <div class="cp-right">
+        <div class="cp-card cp-nav"><div><span class="cp-go">➤</span><small>Start</small></div><div><span class="cp-x">✕</span><small>Cancel</small></div></div>
+        <div class="cp-card cp-music"><span class="cp-art">▮▮▮▮</span><b>Not Playing</b><span class="cp-ctrl">◀◀ &nbsp; ▶ &nbsp; ▶▶</span></div>
+        <div class="cp-la" data-tiles="carplay"></div>
+      </div>
     </div>
   </div>
-  <p class="fine center">Demo with simulated data. The real app reads your car through a Bluetooth OBD-II adapter. Never use your phone while driving.</p>
+  <p class="fine center">Simulated data. The real app reads your car through a Bluetooth OBD-II adapter. Never use your phone while driving.</p>
+</section>
+
+<!-- REAL -->
+<section class="real">
+  <p class="eyebrow">The real thing</p>
+  <h2>Not a mockup</h2>
+  <p class="sub">Shotgun runs in our own truck every day. These come straight from the phone and the dash.</p>
+  <div class="real-grid">
+    <figure class="real-video"><div class="iphone small"><video src="media/app-tour.mp4" poster="media/app-tour.jpg" autoplay muted loop playsinline></video></div><figcaption>Screen recording of the app in demo mode</figcaption></figure>
+    <figure><img src="media/carplay-tundra.webp" alt="Shotgun on CarPlay in a Toyota Tundra" loading="lazy"><figcaption>CarPlay, 2014 Tundra. OIL is blue because the engine is still cold.</figcaption></figure>
+    <figure><img src="media/lockscreen-live.webp" alt="Shotgun Live Activity on the iPhone Lock Screen" loading="lazy"><figcaption>The Lock Screen. VOLT turns orange when the battery is low.</figcaption></figure>
+  </div>
 </section>
 
 <!-- WHO -->

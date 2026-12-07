@@ -2,92 +2,110 @@
 const BETA_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf_v4q4C4AEOqCunC9rOSulsGHhb2ZGJd-_NFyrj95nTId2Gg/viewform";
 document.querySelectorAll("[data-beta]").forEach(a => { a.href = BETA_URL; a.target = "_blank"; a.rel = "noopener"; });
 
-// ---------- simulated drive (120 s loop) ----------
+// ---------- simulated drive (120 s loop, starts cold) ----------
 const wave = (t, p, a = 1) => Math.sin((t / p) * Math.PI * 2) * a;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function drive(t) {
   const s = t % 120;
+  const warm = Math.min(1, t / 50);                       // engine warms up over the first 50 s
   const climb = s > 40 && s < 95 ? Math.min(1, (s - 40) / 30) * (s < 85 ? 1 : (95 - s) / 10) : 0;
   const speed = clamp(58 + wave(t, 23, 6) + (s < 8 ? -50 + s * 6 : 0) - climb * 6, 0, 80);
   const rpm = 1500 + speed * 14 + climb * 650 + wave(t, 7, 80);
   const gear = speed < 12 ? 2 : speed < 25 ? 3 : speed < 40 ? 4 : climb > 0.5 ? 5 : 6;
   const load = clamp(28 + climb * 55 + wave(t, 5, 6), 5, 98);
-  const mpg = clamp(24 - climb * 15 + wave(t, 9, 2.2) - (s < 8 ? 10 : 0), 3, 45);
-  const volt = 14.1 + wave(t, 13, 0.12) - ((s > 70 && s < 73) || (s > 104 && s < 106) ? 2.3 : 0);
+  const mpg = t < 6 ? null : clamp(19 - climb * 12 + wave(t, 9, 2.2) - (s < 8 ? 8 : 0), 3, 40);
+  const volt = 14.3 + wave(t, 13, 0.1) - ((s > 70 && s < 74) || (s > 104 && s < 107) ? 2.4 : 0);
   return {
     speed, rpm, gear, load, mpg, volt,
-    trans: 178 + climb * 62 + wave(t, 17, 2),
-    coolant: 196 + climb * 16 + wave(t, 19, 1.5),
-    oil: 205 + climb * 28 + wave(t, 29, 2),
-    fuel: 62 - (t % 600) / 60,
+    ect: 60 + warm * 136 + climb * 14 + wave(t, 19, 1.2),
+    atf: 55 + warm * 120 + climb * 62 + wave(t, 17, 1.5),
+    tc: 58 + warm * 126 + climb * 66 + wave(t, 15, 1.5),
+    oil: 58 + warm * 140 + climb * 26 + wave(t, 29, 1.5),
+    fuel: 16.6 - (t % 600) / 90,
     flow: clamp(1.2 + climb * 3.8 + wave(t, 6, 0.25), 0.3, 8),
-    avg: 21.4 + wave(t, 60, 0.6),
+    avg: 18.6 + wave(t, 60, 0.6),
     cost: 1.2 + (t % 600) * 0.012,
     throttle: clamp(18 + climb * 45 + wave(t, 4, 5), 0, 100),
-    iat: 74 + climb * 9,
-    trim: 3.1 + wave(t, 11, 1.4) + ((s > 70 && s < 73) ? 6 : 0),
+    iat: 61 + climb * 9,
+    trim: 3.1 + wave(t, 11, 1.4) + ((s > 70 && s < 74) ? 6 : 0),
     range: 330 - (t % 600) / 4,
-    outside: 41,
+    amb: 59,
   };
 }
 
-const T = (id, label, unit, key, dec = 0, warn, bad, low = false) => ({ id, label, unit, key, dec, warn, bad, low });
+// id, label, unit, key, decimals, warn, bad, low-is-bad, cold-below
+const T = (label, unit, key, dec = 0, warn, bad, low = false, cold) => ({ label, unit, key, dec, warn, bad, low, cold });
 const PRESETS = {
-  tow: { hint: "Climbing a grade with a trailer: watch transmission temperature turn orange, then red.", tiles: [
-    T("trans", "Trans temp", "°F", "trans", 0, 215, 235), T("coolant", "Coolant", "°F", "coolant", 0, 220, 235), T("oil", "Oil temp", "°F", "oil", 0, 240, 260),
-    T("gear", "Gear", "", "gear"), T("speed", "Speed", "mph", "speed"), T("rpm", "RPM", "", "rpm"),
-    T("volt", "Battery", "V", "volt", 1, 12.4, 12.0, true), T("mpg", "MPG now", "", "mpg", 1), T("fuel", "Fuel", "%", "fuel", 0, 20, 10, true)]},
-  eco: { hint: "Watch mpg drop on the climb and recover on the flat. The drive summary turns this into a score.", tiles: [
-    T("mpg", "MPG now", "", "mpg", 1, 12, 8, true), T("avg", "MPG drive", "", "avg", 1), T("cost", "This drive", "$", "cost", 2),
-    T("flow", "Fuel flow", "gal/h", "flow", 1, 3.5, 4.5), T("speed", "Speed", "mph", "speed"), T("rpm", "RPM", "", "rpm"),
-    T("load", "Engine load", "%", "load", 0, 70, 85), T("throttle", "Throttle", "%", "throttle"), T("fuel", "Fuel", "%", "fuel", 0, 20, 10, true)]},
-  volt: { hint: "The battery voltage dips for a few seconds every so often. Shotgun warns you and the recording keeps the proof.", tiles: [
-    T("volt", "Battery", "V", "volt", 1, 13.2, 12.4, true), T("rpm", "RPM", "", "rpm"), T("trim", "Fuel trim", "%", "trim", 1, 8, 12),
-    T("coolant", "Coolant", "°F", "coolant", 0, 220, 235), T("load", "Engine load", "%", "load"), T("iat", "Intake air", "°F", "iat"),
-    T("speed", "Speed", "mph", "speed"), T("gear", "Gear", "", "gear"), T("fuel", "Fuel", "%", "fuel", 0, 20, 10, true)]},
+  tow: { hint: "Towing up a grade: ATF and T/C climb from green to orange to red. Cold fluids show blue.", tiles: [
+    T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
+    T("ATF", "°F", "atf", 0, 215, 235, false, 100), T("T/C", "°F", "tc", 0, 220, 240, false, 100), T("GEAR", "", "gear"),
+    T("FUEL", "gal", "fuel", 1, 4, 2, true), T("MPG", "mpg", "mpg", 1), T("AMB", "°F", "amb")]},
+  eco: { hint: "Watch MPG drop on the climb and recover on the flat. After you park, the drive gets a score.", tiles: [
+    T("MPG", "mpg", "mpg", 1, 12, 8, true), T("AVG", "mpg", "avg", 1), T("COST", "$", "cost", 2),
+    T("FLOW", "gal/h", "flow", 1, 3.5, 4.5), T("SPEED", "mph", "speed"), T("RPM", "", "rpm"),
+    T("LOAD", "%", "load", 0, 70, 85), T("THR", "%", "throttle"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
+  volt: { hint: "Every so often the voltage drops for a few seconds. VOLT turns red and a warning pops up; a recording keeps the proof.", tiles: [
+    T("VOLT", "V", "volt", 1, 13.2, 12.4, true), T("RPM", "", "rpm"), T("TRIM", "%", "trim", 1, 8, 12),
+    T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("LOAD", "%", "load"), T("IAT", "°F", "iat"),
+    T("SPEED", "mph", "speed"), T("GEAR", "", "gear"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
   daily: { hint: "A calm everyday layout: the few numbers worth a glance.", tiles: [
-    T("speed", "Speed", "mph", "speed"), T("mpg", "MPG now", "", "mpg", 1), T("fuel", "Fuel", "%", "fuel", 0, 20, 10, true),
-    T("coolant", "Coolant", "°F", "coolant", 0, 220, 235), T("range", "Range", "mi", "range"), T("volt", "Battery", "V", "volt", 1, 12.4, 12.0, true),
-    T("oil", "Oil temp", "°F", "oil", 0, 240, 260), T("outside", "Outside", "°F", "outside"), T("gear", "Gear", "", "gear")]},
+    T("SPEED", "mph", "speed"), T("MPG", "mpg", "mpg", 1), T("FUEL", "gal", "fuel", 1, 4, 2, true),
+    T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("RANGE", "mi", "range"), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
+    T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("AMB", "°F", "amb"), T("GEAR", "", "gear")]},
 };
 
 function state(def, v) {
-  if (def.warn == null) return "";
+  if (v == null) return "none";
+  if (def.cold != null && v < def.cold) return "cold";
+  if (def.warn == null) return "ok";
   if (def.low) return v <= def.bad ? "bad" : v <= def.warn ? "warn" : "ok";
   return v >= def.bad ? "bad" : v >= def.warn ? "warn" : "ok";
 }
 function fmt(def, v) {
+  if (v == null) return "•••";
   if (def.key === "gear") return String(v);
-  return def.unit === "$" ? v.toFixed(2) : v.toFixed(def.dec);
+  return def.unit === "$" ? "$" + v.toFixed(2) : v.toFixed(def.dec);
 }
+const icon = st => st === "cold" ? ' <span class="ic" style="color:var(--cold)">❄</span>' : st === "warn" || st === "bad" ? ' <span class="ic" style="color:var(--' + st + ')">⚠</span>' : "";
 function render(el, defs, d) {
-  if (el.children.length !== defs.length || el.dataset.p !== defs.map(x => x.id).join()) {
-    el.innerHTML = defs.map(x => `<div class="tile"><span class="l">${x.label}</span><span class="v"></span></div>`).join("");
-    el.dataset.p = defs.map(x => x.id).join();
+  const sig = defs.map(x => x.label).join();
+  if (el.dataset.p !== sig) {
+    el.innerHTML = defs.map(() => `<div class="tile"><span class="l"></span><span class="v"></span><span class="bar"></span></div>`).join("");
+    el.dataset.p = sig;
   }
   defs.forEach((def, i) => {
-    const v = d[def.key], tile = el.children[i];
-    tile.className = "tile " + state(def, v);
-    const unit = def.unit && def.unit !== "$" ? `<small>${def.unit}</small>` : "";
-    tile.querySelector(".v").innerHTML = (def.unit === "$" ? "$" : "") + fmt(def, v) + unit;
+    const v = d[def.key], st = state(def, v), tile = el.children[i];
+    tile.className = "tile " + st;
+    tile.querySelector(".l").innerHTML = def.label + icon(st);
+    const deg = def.unit === "°F";
+    const unit = !def.unit || def.unit === "$" ? "" : deg ? "<small>F</small>" : `<small>${def.unit}</small>`;
+    tile.querySelector(".v").innerHTML = fmt(def, v) + (v != null && deg ? "°" : "") + (v != null ? unit : "");
   });
+}
+
+const LIVE = [["Engine coolant temperature", "ect", "°F", 0], ["Engine oil temperature", "oil", "°F", 0], ["Transmission fluid temperature", "atf", "°F", 0],
+  ["Torque converter temperature", "tc", "°F", 0], ["Control module voltage", "volt", " V", 1], ["Engine speed", "rpm", " rpm", 0],
+  ["Vehicle speed", "speed", " mph", 0], ["Calculated load", "load", " %", 0], ["Intake air temperature", "iat", "°F", 0],
+  ["Short term fuel trim", "trim", " %", 1], ["Fuel level", "fuel", " gal", 1], ["Ambient air temperature", "amb", "°F", 0]];
+function renderLive(d) {
+  const el = document.getElementById("liveList");
+  if (!el.children.length) el.innerHTML = LIVE.map(r => `<div><span class="d"></span><span class="n">${r[0]}</span><span class="v"></span><span class="p">+</span></div>`).join("");
+  LIVE.forEach((r, i) => { el.children[i].querySelector(".v").textContent = d[r[1]].toFixed(r[3]) + r[2]; });
 }
 
 let preset = "tow";
 const slots = {
-  hero: () => PRESETS.tow.tiles.slice(0, 6),
-  lock: () => PRESETS.tow.tiles.slice(0, 6),
   phone: () => PRESETS[preset].tiles,
-  carplay: () => PRESETS[preset].tiles.slice(0, 9),
-  lock2: () => PRESETS[preset].tiles.slice(0, 6),
+  lock: () => PRESETS[preset].tiles,
+  carplay: () => PRESETS[preset].tiles,
 };
-const start = performance.now();
+let t0 = performance.now();
 function frame() {
-  const d = drive((performance.now() - start) / 1000 * 1.6);
+  const d = drive((performance.now() - t0) / 1000 * 1.6);
   document.querySelectorAll("[data-tiles]").forEach(el => {
-    const f = slots[el.dataset.tiles];
-    if (f && el.offsetParent !== null) render(el, f(), d);
+    if (el.offsetParent !== null) render(el, slots[el.dataset.tiles](), d);
   });
+  if (document.getElementById("liveList").offsetParent !== null) renderLive(d);
 }
 setInterval(frame, 500); frame();
 
@@ -97,22 +115,21 @@ function setPreset(p) {
   document.querySelectorAll("#presets .chip").forEach(c => c.classList.toggle("on", c.dataset.preset === p));
   frame();
 }
-document.querySelectorAll("#presets .chip").forEach(c => c.onclick = () => setPreset(c.dataset.preset));
+document.querySelectorAll("#presets .chip").forEach(c => c.onclick = () => { t0 = performance.now(); setPreset(c.dataset.preset); });
 setPreset("tow");
 
 document.querySelectorAll("[data-device]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-device]").forEach(x => x.classList.toggle("on", x === b));
-  document.getElementById("phone").hidden = b.dataset.device !== "phone";
-  document.getElementById("carplay").hidden = b.dataset.device !== "carplay";
+  ["phone", "lock", "carplay"].forEach(k => document.getElementById("dev-" + k).hidden = b.dataset.device !== k);
   frame();
 });
-const titles = { dash: "Dashboard", codes: "Codes", drives: "Drives", lock: "" };
-document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.dataset.view === b.dataset.tab));
-  document.getElementById("appTitle").textContent = titles[b.dataset.tab];
+function goTab(name) {
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.dataset.view === name));
   frame();
-});
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => goTab(b.dataset.goto));
 document.getElementById("clearBtn").onclick = e => {
   e.target.textContent = "Cleared"; e.target.classList.add("done");
   document.getElementById("clearNote").textContent = "Done. If the cause is still there, the code comes back after a drive or two.";

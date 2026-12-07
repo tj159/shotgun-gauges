@@ -68,13 +68,20 @@
     <button class="chip on" data-preset="tow">Towing</button>
     <button class="chip" data-preset="eco">Hypermiler</button>
     <button class="chip" data-preset="volt">Electrical gremlins</button>
+    <button class="chip" data-preset="tinker">Tinkerer</button>
     <button class="chip" data-preset="daily">Daily driver</button>
   </div>
 
+  <div class="switches">
   <div class="device-switch">
     <button class="seg on" data-device="phone">App</button>
     <button class="seg" data-device="lock">Lock Screen</button>
     <button class="seg" data-device="carplay">CarPlay</button>
+  </div>
+  <div class="device-switch units">
+    <button class="seg" data-units="us">°F · mph</button>
+    <button class="seg" data-units="metric">°C · km/h</button>
+  </div>
   </div>
 
   <div class="stage">
@@ -119,16 +126,16 @@
           <div class="section-h">Drives</div>
           <div class="card drive">
             <div class="drive-top"><b>This morning</b><span class="score">82</span></div>
-            <div class="drive-grid"><span>18.4 mi</span><span>0.9 gal</span><span>$3.12</span><span>20.4 mpg</span></div>
+            <div class="drive-grid"><span data-us="18.4 mi" data-metric="29.6 km"></span><span data-us="0.9 gal" data-metric="3.4 L"></span><span>$3.12</span><span data-us="20.4 mpg" data-metric="11.5 L/100"></span></div>
             <button class="pill tag" data-tag>Mark as business</button>
           </div>
           <div class="card drive">
             <div class="drive-top"><b>Yesterday</b><span class="score mid">71</span></div>
-            <div class="drive-grid"><span>42.0 mi</span><span>2.6 gal</span><span>$8.95</span><span>16.2 mpg</span></div>
+            <div class="drive-grid"><span data-us="42.0 mi" data-metric="67.6 km"></span><span data-us="2.6 gal" data-metric="9.8 L"></span><span>$8.95</span><span data-us="16.2 mpg" data-metric="14.5 L/100"></span></div>
             <button class="pill tag on" data-tag>Business</button>
           </div>
           <div class="section-h">Service</div>
-          <div class="card service"><b>Oil change</b><span>due in 1,240 mi</span></div>
+          <div class="card service"><b>Oil change</b><span data-us="due in 1,240 mi" data-metric="due in 2,000 km"></span></div>
         </div>
 
         <nav class="tabbar">
@@ -148,7 +155,7 @@
         <div class="lock-date">Monday, December 7</div>
         <div class="lock-time">9:41</div>
         <div class="la-panel"><div class="la-grid" data-tiles="lock"></div><span class="demo-badge">DEMO</span></div>
-        <div class="notif"><b>Shotgun</b><span>Drive finished: 18.4 mi · $3.12 · 20.4 mpg · score 82</span><span class="actions"><em>Business</em><em>Personal</em></span></div>
+        <div class="notif"><b>Shotgun</b><span data-us="Drive finished: 18.4 mi · $3.12 · 20.4 mpg · score 82" data-metric="Drive finished: 29.6 km · $3.12 · 11.5 L/100 km · score 82"></span><span class="actions"><em>Business</em><em>Personal</em></span></div>
       </div>
     </div>
 
@@ -190,6 +197,7 @@
     <article><h3>Clean-cab minimalists</h3><p>A hidden plug, nothing on the dash, nothing in the glovebox. When a light comes on, read what it means on the Lock Screen.</p></article>
     <article><h3>Electrical gremlin hunters</h3><p>Put voltage and whatever else you suspect in one live view, get warned when it dips, and record the drive so you have proof for the shop.</p></article>
     <article><h3>Business drivers</h3><p>Drives log themselves from the car. Tap "business" on the notification, export a CSV for your accountant at the end of the year.</p></article>
+    <article><h3>Tinkerers</h3><p>No problem to solve, you just like watching the numbers move. Timing advance, airflow, the O2 sensor switching rich and lean: put any value your car reports on a tile and see what it does when you press the pedal.</p></article>
     <article><h3>Road trippers</h3><p>A check engine light 200 miles from anywhere. Know what it means and how urgent it is before you panic.</p></article>
   </div>
 </section>

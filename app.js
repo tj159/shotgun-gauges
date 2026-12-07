@@ -30,6 +30,10 @@ function drive(t) {
     trim: 3.1 + wave(t, 11, 1.4) + ((s > 70 && s < 74) ? 6 : 0),
     range: 330 - (t % 600) / 4,
     amb: 59,
+    timing: 14 + wave(t, 5, 6) - climb * 8,
+    maf: 6 + speed * 0.28 + climb * 22 + wave(t, 4, 1.2),
+    o2: 0.45 + wave(t, 1.3, 0.38),
+    map: 34 + climb * 50 + wave(t, 5, 4),
   };
 }
 
@@ -48,11 +52,40 @@ const PRESETS = {
     T("VOLT", "V", "volt", 1, 13.2, 12.4, true), T("RPM", "", "rpm"), T("TRIM", "%", "trim", 1, 8, 12),
     T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("LOAD", "%", "load"), T("IAT", "°F", "iat"),
     T("SPEED", "mph", "speed"), T("GEAR", "", "gear"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
+  tinker: { hint: "For the curious: ignition timing, airflow, the O2 sensor flicking rich and lean. Add anything from Live Data with +.", tiles: [
+    T("RPM", "", "rpm"), T("TIMING", "°", "timing", 1), T("MAF", "g/s", "maf", 1),
+    T("O2", "V", "o2", 2), T("TRIM", "%", "trim", 1, 8, 12), T("MAP", "kPa", "map"),
+    T("LOAD", "%", "load"), T("THR", "%", "throttle"), T("IAT", "°F", "iat")]},
   daily: { hint: "A calm everyday layout: the few numbers worth a glance.", tiles: [
     T("SPEED", "mph", "speed"), T("MPG", "mpg", "mpg", 1), T("FUEL", "gal", "fuel", 1, 4, 2, true),
     T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("RANGE", "mi", "range"), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
     T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("AMB", "°F", "amb"), T("GEAR", "", "gear")]},
 };
+
+// ---------- units: default from the browser's region (no IP lookup, nothing leaves the browser) ----------
+const IMPERIAL = ["US", "LR", "MM"];
+function defaultUnits() {
+  try {
+    const loc = new Intl.Locale(navigator.language || "en-US").maximize();
+    return IMPERIAL.includes(loc.region) ? "us" : "metric";
+  } catch { return "us"; }
+}
+let units = localStorage.getItem("shotgunUnits") || defaultUnits();
+const CONV = {
+  "°F": { to: "°C", f: v => (v - 32) * 5 / 9 },
+  "mph": { to: "km/h", f: v => v * 1.609344 },
+  "mpg": { to: "L/100", f: v => 235.215 / v, flip: true, dec: 1 },
+  "gal": { to: "L", f: v => v * 3.78541 },
+  "gal/h": { to: "L/h", f: v => v * 3.78541 },
+  "mi": { to: "km", f: v => v * 1.609344 },
+};
+function metricDef(def) {
+  const c = CONV[def.unit];
+  if (units !== "metric" || !c) return { def, f: v => v };
+  const f = v => (v == null ? v : c.f(v));
+  return { def: { ...def, label: def.label === "MPG" ? "L/100" : def.label === "AVG" ? "AVG L/100" : def.label, unit: c.to, warn: def.warn == null ? null : f(def.warn), bad: def.bad == null ? null : f(def.bad),
+    cold: def.cold == null ? null : f(def.cold), low: c.flip ? !def.low : def.low, dec: c.dec ?? def.dec }, f };
+}
 
 function state(def, v) {
   if (v == null) return "none";
@@ -73,12 +106,13 @@ function render(el, defs, d) {
     el.innerHTML = defs.map(() => `<div class="tile"><span class="l"></span><span class="v"></span><span class="bar"></span></div>`).join("");
     el.dataset.p = sig;
   }
-  defs.forEach((def, i) => {
-    const v = d[def.key], st = state(def, v), tile = el.children[i];
+  defs.forEach((raw, i) => {
+    const { def, f } = metricDef(raw);
+    const v = f(d[def.key]), st = state(def, v), tile = el.children[i];
     tile.className = "tile " + st;
     tile.querySelector(".l").innerHTML = def.label + icon(st);
-    const deg = def.unit === "°F";
-    const unit = !def.unit || def.unit === "$" ? "" : deg ? "<small>F</small>" : `<small>${def.unit}</small>`;
+    const deg = def.unit === "°F" || def.unit === "°C";
+    const unit = !def.unit || def.unit === "$" ? "" : deg ? `<small>${def.unit[1]}</small>` : `<small>${def.unit}</small>`;
     tile.querySelector(".v").innerHTML = fmt(def, v) + (v != null && deg ? "°" : "") + (v != null ? unit : "");
   });
 }
@@ -90,7 +124,11 @@ const LIVE = [["Engine coolant temperature", "ect", "°F", 0], ["Engine oil temp
 function renderLive(d) {
   const el = document.getElementById("liveList");
   if (!el.children.length) el.innerHTML = LIVE.map(r => `<div><span class="d"></span><span class="n">${r[0]}</span><span class="v"></span><span class="p">+</span></div>`).join("");
-  LIVE.forEach((r, i) => { el.children[i].querySelector(".v").textContent = d[r[1]].toFixed(r[3]) + r[2]; });
+  LIVE.forEach((r, i) => {
+    const u = r[2].trim(), c = units === "metric" ? CONV[u] : null;
+    const v = c ? c.f(d[r[1]]) : d[r[1]];
+    el.children[i].querySelector(".v").textContent = v.toFixed(r[3]) + (c ? (u === "°F" ? "°C" : " " + c.to) : r[2]);
+  });
 }
 
 let preset = "tow";
@@ -107,7 +145,15 @@ function frame() {
   });
   if (document.getElementById("liveList").offsetParent !== null) renderLive(d);
 }
-setInterval(frame, 500); frame();
+function setUnits(u) {
+  units = u; localStorage.setItem("shotgunUnits", u);
+  document.querySelectorAll("[data-units]").forEach(b => b.classList.toggle("on", b.dataset.units === u));
+  document.querySelectorAll("[data-us]").forEach(e => e.textContent = e.dataset[u === "metric" ? "metric" : "us"]);
+  document.querySelectorAll("[data-tiles]").forEach(e => e.dataset.p = "");
+  frame();
+}
+document.querySelectorAll("[data-units]").forEach(b => b.onclick = () => setUnits(b.dataset.units));
+setInterval(frame, 500); setUnits(units);
 
 const hint = document.getElementById("presetHint");
 function setPreset(p) {

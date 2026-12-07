@@ -40,23 +40,23 @@ function drive(t) {
 // id, label, unit, key, decimals, warn, bad, low-is-bad, cold-below
 const T = (label, unit, key, dec = 0, warn, bad, low = false, cold) => ({ label, unit, key, dec, warn, bad, low, cold });
 const PRESETS = {
-  tow: { hint: "Towing up a grade: ATF and T/C climb from green to orange to red. Cold fluids show blue.", tiles: [
+  tow: { hint: "Climbing a grade with a trailer. Watch ATF and T/C go from green to orange to red. Blue means still cold.", tiles: [
     T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
     T("ATF", "°F", "atf", 0, 215, 235, false, 100), T("T/C", "°F", "tc", 0, 220, 240, false, 100), T("GEAR", "", "gear"),
     T("FUEL", "gal", "fuel", 1, 4, 2, true), T("MPG", "mpg", "mpg", 1), T("AMB", "°F", "amb")]},
-  eco: { hint: "Watch MPG drop on the climb and recover on the flat. After you park, the drive gets a score.", tiles: [
+  eco: { hint: "MPG drops on the climb and recovers on the flat. When you park, the drive gets a score and a cost.", tiles: [
     T("MPG", "mpg", "mpg", 1, 12, 8, true), T("AVG", "mpg", "avg", 1), T("COST", "$", "cost", 2),
     T("FLOW", "gal/h", "flow", 1, 3.5, 4.5), T("SPEED", "mph", "speed"), T("RPM", "", "rpm"),
     T("LOAD", "%", "load", 0, 70, 85), T("THR", "%", "throttle"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
-  volt: { hint: "Every so often the voltage drops for a few seconds. VOLT turns red and a warning pops up; a recording keeps the proof.", tiles: [
+  volt: { hint: "Every so often the voltage drops for a few seconds. VOLT turns red and you get a warning. Record the drive to keep the proof.", tiles: [
     T("VOLT", "V", "volt", 1, 13.2, 12.4, true), T("RPM", "", "rpm"), T("TRIM", "%", "trim", 1, 8, 12),
     T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("LOAD", "%", "load"), T("IAT", "°F", "iat"),
     T("SPEED", "mph", "speed"), T("GEAR", "", "gear"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
-  tinker: { hint: "For the curious: ignition timing, airflow, the O2 sensor flicking rich and lean. Add anything from Live Data with +.", tiles: [
+  tinker: { hint: "Timing, airflow and the O2 sensor switching rich and lean. Add anything else from Live Data with +.", tiles: [
     T("RPM", "", "rpm"), T("TIMING", "°", "timing", 1), T("MAF", "g/s", "maf", 1),
     T("O2", "V", "o2", 2), T("TRIM", "%", "trim", 1, 8, 12), T("MAP", "kPa", "map"),
     T("LOAD", "%", "load"), T("THR", "%", "throttle"), T("IAT", "°F", "iat")]},
-  daily: { hint: "A calm everyday layout: the few numbers worth a glance.", tiles: [
+  daily: { hint: "The few numbers worth a glance on a normal day.", tiles: [
     T("SPEED", "mph", "speed"), T("MPG", "mpg", "mpg", 1), T("FUEL", "gal", "fuel", 1, 4, 2, true),
     T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("RANGE", "mi", "range"), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
     T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("AMB", "°F", "amb"), T("GEAR", "", "gear")]},

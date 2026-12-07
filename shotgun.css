@@ -279,3 +279,4 @@ section{scroll-margin-top:80px}
 .tile{min-width:0}
 .tile .v{overflow:hidden;text-overflow:clip}
 .switches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.units .seg{font-size:14px}
+.strip b{margin-bottom:2px}

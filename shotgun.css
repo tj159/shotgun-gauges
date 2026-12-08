@@ -334,3 +334,79 @@ tr.hl td{background:rgba(255,214,10,.06)}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.lift,.btn,.hero-photo img{transition:none}.hero h1,.demo-card .led{animation:none}.tile .v.flash{animation:none}}
 .opt.us img{object-position:60% 88%}
 .h1sub{font-size:clamp(22px,2.6vw,30px);font-weight:600;color:#cfe3ff;margin:14px 0 0;letter-spacing:-.01em}
+
+/* ---- demo v3: hint outside the phone, searchable Live Data, widget tiles like the app (tint, no bars) ---- */
+.preset-hint{max-width:640px;margin:14px auto 4px;text-align:center;color:var(--soft);font-size:15px;line-height:1.5;min-height:4.5em}
+.preset-hint b{color:var(--ink)}
+.bigtitle small{font-size:13px;font-weight:500;color:var(--faint);letter-spacing:0;margin-left:6px}
+input.search{width:100%;display:block;border:0;outline:0;color:#fff;font:inherit;font-size:15px;padding:9px 12px 9px 32px;background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='6' cy='6' r='4.5' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3Cpath d='M9.4 9.4l3.3 3.3' stroke='%23999' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 11px 50% no-repeat;border-radius:12px;-webkit-appearance:none}
+input.search::placeholder{color:var(--faint)}
+#liveList{background:none;border:0;border-radius:0;overflow:visible}
+#liveList .section-h{margin:16px 6px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;font-weight:500;color:var(--faint)}
+#liveList .row{background:rgba(255,255,255,.05);padding:10px 12px;font-size:14px;gap:8px;border-bottom:1px solid rgba(255,255,255,.06)}
+#liveList .section-h+.row{border-top-left-radius:14px;border-top-right-radius:14px}
+#liveList .row:has(+ .section-h),#liveList .row:last-child{border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+#liveList .row .n{min-width:0;line-height:1.25}
+#liveList .row .v{flex:none}
+#liveList [hidden]{display:none!important}
+/* widget tiles: tinted by state, no status bar (the app's Lock Screen and CarPlay look) */
+.la-grid .tile .bar,.cp-la .tile .bar{display:none}
+.la-grid .tile.warn,.cp-la .tile.warn{background:rgba(255,159,10,.34)}
+.la-grid .tile.bad,.cp-la .tile.bad{background:rgba(255,69,58,.38)}
+.la-grid .tile.cold,.cp-la .tile.cold{background:rgba(100,210,255,.26)}
+.la-grid .tile .v,.cp-la .tile .v{color:#fff!important}
+.cp-la .tile{grid-template-rows:auto;align-items:center;padding:6px 8px}
+.cp-la .tile .l{align-self:center;white-space:nowrap}
+.tile .l{white-space:nowrap;min-width:0}
+.tile .ic{font-size:.95em;letter-spacing:0}
+.grid9[data-cols="2"] .tile{aspect-ratio:1.25/1}
+.grid9[data-cols="2"] .tile .v{font-size:36px}
+.la-grid[data-cols="2"] .tile .v{font-size:22px}
+.cp-la[data-cols="2"] .tile .v{font-size:18px}
+
+/* tricks, who, features (v3) */
+.trick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1080px;margin:0 auto}
+.trick-grid article{border-radius:24px;padding:20px 22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.trick-grid .ti{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(10,132,255,.18);color:#64b5ff;font-size:17px;margin-bottom:10px}
+.trick-grid h3{font-size:18px;margin:0 0 6px}
+.trick-grid p{color:var(--soft);margin:0;font-size:15px;line-height:1.5}
+.who-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1080px;margin:0 auto}
+.who-list button{all:unset;cursor:pointer;border-radius:22px;padding:18px 20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:4px}
+.who-list button b{font-size:17px}
+.who-list button span{color:var(--soft);font-size:14px;line-height:1.45}
+.who-list button::after{content:"Try it ›";color:#64b5ff;font-size:13px;margin-top:6px}
+.feat-grid>div p{color:var(--soft);margin:6px 0 0;line-height:1.5}
+.allfeat{max-width:1080px;margin:16px auto 0;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:14px 20px}
+.allfeat summary{cursor:pointer;font-weight:600}
+.allfeat ul{columns:2;column-gap:32px;color:var(--soft);margin:12px 0 4px;padding-left:18px;line-height:1.6}
+@media (max-width:900px){.trick-grid{grid-template-columns:1fr 1fr}.who-list{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.trick-grid,.who-list{grid-template-columns:1fr}.allfeat ul{columns:1}}
+
+/* comparison table (v3) */
+table.cmp{min-width:820px;font-size:14px;border-collapse:separate;border-spacing:0}
+table.cmp th,table.cmp td{padding:14px 14px;text-align:center;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.07)}
+table.cmp thead th{font-size:14px;font-weight:600;color:var(--ink);vertical-align:bottom;padding-top:18px}
+table.cmp thead th small,table.cmp td small{display:block;font-size:12px;font-weight:400;color:var(--faint);margin-top:3px;line-height:1.3}
+table.cmp tbody th{text-align:left;font-weight:500;color:var(--soft);width:22%}
+table.cmp tbody tr:last-child th,table.cmp tbody tr:last-child td{border-bottom:0}
+table.cmp .us{background:rgba(10,132,255,.12)}
+table.cmp thead .us{border-top-left-radius:16px;border-top-right-radius:16px;color:#64b5ff;font-size:16px}
+table.cmp tbody tr:last-child .us{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+table.cmp .y{color:#30d158;font-size:18px;font-weight:700}
+table.cmp .n{color:rgba(255,255,255,.25);font-size:18px}
+table.cmp .m{color:var(--soft)}
+table.cmp td b{font-weight:600}
+table.cmp tbody th{position:sticky;left:0;background:rgba(9,13,20,.92)}
+
+/* adapters (v3) */
+.adapters-h{text-align:center;font-size:24px;margin:56px 0 18px}
+.adapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:0 auto}
+.adapter{border-radius:24px;padding:22px 24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.adapter.rec{border-color:rgba(10,132,255,.6);background:rgba(10,132,255,.08)}
+.adapter .tag{font-size:12px;font-weight:600;color:#64b5ff;text-transform:uppercase;letter-spacing:.05em}
+.adapter h4{font-size:19px;margin:0}
+.adapter .price{color:var(--soft);margin:0;font-size:15px}
+.adapter p,.adapter ul{color:var(--soft);font-size:14px;line-height:1.5;margin:4px 0 10px}
+.adapter ul{padding-left:18px}
+.adapter .btn{margin-top:auto}
+@media (max-width:640px){.adapters{grid-template-columns:1fr}}

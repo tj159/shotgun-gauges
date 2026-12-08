@@ -2,7 +2,7 @@
 const BETA_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf_v4q4C4AEOqCunC9rOSulsGHhb2ZGJd-_NFyrj95nTId2Gg/viewform";
 document.querySelectorAll("[data-beta]").forEach(a => { a.href = BETA_URL; a.target = "_blank"; a.rel = "noopener"; });
 
-// ---------- simulated drive (120 s loop, starts cold) ----------
+// ---------- simulated drive (120 s loop, starts cold). Idle values come from a real recording of our 2014 Tundra. ----------
 const wave = (t, p, a = 1) => Math.sin((t / p) * Math.PI * 2) * a;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function drive(t) {
@@ -13,53 +13,56 @@ function drive(t) {
   const rpm = 1500 + speed * 14 + climb * 650 + wave(t, 7, 80);
   const gear = speed < 12 ? 2 : speed < 25 ? 3 : speed < 40 ? 4 : climb > 0.5 ? 5 : 6;
   const load = clamp(28 + climb * 55 + wave(t, 5, 6), 5, 98);
-  const mpg = t < 6 ? null : clamp(19 - climb * 12 + wave(t, 9, 2.2) - (s < 8 ? 8 : 0), 3, 40);
-  const volt = 14.3 + wave(t, 13, 0.1) - ((s > 70 && s < 74) || (s > 104 && s < 107) ? 2.4 : 0);
+  // mpg is smoothed in the app (rolling average), so it moves slowly here too
+  const mpg = t < 6 ? null : clamp(18.5 - climb * 7.5 + wave(t, 40, 0.8), 6, 30);
+  // the alternator holds ~14.0 V; now and then the voltage sags (the kind of gremlin you'd chase)
+  const sag = (s > 70 && s < 76) ? 1.7 : (s > 104 && s < 108) ? 1.2 : 0;
+  const fuel = 17.9 - (t % 600) / 120;
   return {
-    speed, rpm, gear, load, mpg, volt,
-    ect: 60 + warm * 136 + climb * 14 + wave(t, 19, 1.2),
-    atf: 55 + warm * 120 + climb * 62 + wave(t, 17, 1.5),
-    tc: 58 + warm * 126 + climb * 66 + wave(t, 15, 1.5),
-    oil: 58 + warm * 140 + climb * 26 + wave(t, 29, 1.5),
-    fuel: 16.6 - (t % 600) / 90,
-    flow: clamp(1.2 + climb * 3.8 + wave(t, 6, 0.25), 0.3, 8),
-    avg: 18.6 + wave(t, 60, 0.6),
-    cost: 1.2 + (t % 600) * 0.012,
-    throttle: clamp(18 + climb * 45 + wave(t, 4, 5), 0, 100),
-    iat: 61 + climb * 9,
-    trim: 3.1 + wave(t, 11, 1.4) + ((s > 70 && s < 74) ? 6 : 0),
-    range: 330 - (t % 600) / 4,
-    amb: 59,
+    speed, rpm, gear, load, mpg, volt: 14.04 + wave(t, 31, 0.03) - sag,
+    ect: 60 + warm * 136 + climb * 14 + wave(t, 47, 0.6),
+    atf: 55 + warm * 125 + climb * 57 + wave(t, 41, 0.6),
+    tc: 58 + warm * 129 + climb * 63 + wave(t, 37, 0.6),
+    oil: 58 + warm * 129 + climb * 26 + wave(t, 53, 0.6),
+    fuel, fuelpct: fuel / 26.4 * 100,
+    avg: 18.6 + wave(t, 90, 0.2),
+    cost: 1.2 + (t % 600) * 0.008,
+    range: fuel * 18.6,
+    amb: 88,
+    iat: 112 + climb * 9 + wave(t, 61, 0.5),
+    ltft1: 2.3 + wave(t, 200, 0.2), ltft2: 3.9 + wave(t, 230, 0.2),
+    trim: 1.6 + wave(t, 3, 2.4),
+    cat: 210 + warm * 980 + climb * 160, cat12: 180 + warm * 820 + climb * 120, cat2: 200 + warm * 960 + climb * 150,
+    thrB: clamp(32 + climb * 45 + wave(t, 4, 5), 0, 100), inj: 2.8 + climb * 3.1 + wave(t, 5, 0.3),
+    lambda: 0.99 + wave(t, 1.7, 0.02), trim2: 1.6 + wave(t, 3.4, 2.2),
+    throttle: clamp(16 + climb * 45 + wave(t, 4, 5), 0, 100),
+    absload: clamp(17 + climb * 50 + wave(t, 5, 5), 5, 98),
     timing: 14 + wave(t, 5, 6) - climb * 8,
-    maf: 6 + speed * 0.28 + climb * 22 + wave(t, 4, 1.2),
-    o2: 0.45 + wave(t, 1.3, 0.38),
-    map: 34 + climb * 50 + wave(t, 5, 4),
+    maf: 7 + speed * 0.28 + climb * 22 + wave(t, 4, 1.2),
+    o2: 0.45 + wave(t, 1.3, 0.3),
+    mappsi: (34 + climb * 50 + wave(t, 5, 4)) / 6.895,
+    turbine: (1500 + speed * 14 + climb * 650) * 0.97,
+    odo: 207748 + t * speed / 3600,
+    runtime: 123 + t,
   };
 }
 
-// id, label, unit, key, decimals, warn, bad, low-is-bad, cold-below
+// label, unit, key, decimals, warn, bad, low-is-bad, cold-below
 const T = (label, unit, key, dec = 0, warn, bad, low = false, cold) => ({ label, unit, key, dec, warn, bad, low, cold });
+// Only slow-moving values on tiles: fast ones (RPM, throttle, speed) belong in Live Data, not on a glanceable gauge.
 const PRESETS = {
-  tow: { hint: "Climbing a grade with a trailer. Watch ATF and T/C go from green to orange to red. Blue means still cold.", tiles: [
-    T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
-    T("ATF", "°F", "atf", 0, 215, 235, false, 100), T("T/C", "°F", "tc", 0, 220, 240, false, 100), T("GEAR", "", "gear"),
-    T("FUEL", "gal", "fuel", 1, 4, 2, true), T("MPG", "mpg", "mpg", 1), T("AMB", "°F", "amb")]},
-  eco: { hint: "MPG drops on the climb and recovers on the flat. When you park, the drive gets a score and a cost.", tiles: [
-    T("MPG", "mpg", "mpg", 1, 12, 8, true), T("AVG", "mpg", "avg", 1), T("COST", "$", "cost", 2),
-    T("FLOW", "gal/h", "flow", 1, 3.5, 4.5), T("SPEED", "mph", "speed"), T("RPM", "", "rpm"),
-    T("LOAD", "%", "load", 0, 70, 85), T("THR", "%", "throttle"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
-  volt: { hint: "Every so often the voltage drops for a few seconds. VOLT turns red and you get a warning. Record the drive to keep the proof.", tiles: [
-    T("VOLT", "V", "volt", 1, 13.2, 12.4, true), T("RPM", "", "rpm"), T("TRIM", "%", "trim", 1, 8, 12),
-    T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("LOAD", "%", "load"), T("IAT", "°F", "iat"),
-    T("SPEED", "mph", "speed"), T("GEAR", "", "gear"), T("FUEL", "gal", "fuel", 1, 4, 2, true)]},
-  tinker: { hint: "Timing, airflow and the O2 sensor switching rich and lean. Add anything else from Live Data with +.", tiles: [
-    T("RPM", "", "rpm"), T("TIMING", "°", "timing", 1), T("MAF", "g/s", "maf", 1),
-    T("O2", "V", "o2", 2), T("TRIM", "%", "trim", 1, 8, 12), T("MAP", "kPa", "map"),
-    T("LOAD", "%", "load"), T("THR", "%", "throttle"), T("IAT", "°F", "iat")]},
-  daily: { hint: "The few numbers worth a glance on a normal day.", tiles: [
-    T("SPEED", "mph", "speed"), T("MPG", "mpg", "mpg", 1), T("FUEL", "gal", "fuel", 1, 4, 2, true),
-    T("ECT", "°F", "ect", 0, 220, 235, false, 120), T("RANGE", "mi", "range"), T("VOLT", "V", "volt", 1, 12.4, 12.0, true),
-    T("OIL", "°F", "oil", 0, 240, 260, false, 120), T("AMB", "°F", "amb"), T("GEAR", "", "gear")]},
+  tow: { hint: "<b>Towing.</b> A long grade with a trailer. ATF and T/C climb from normal to orange to red, and the tile tints so you notice it from the corner of your eye. Blue with ❄ means still cold, so go easy.", tiles: [
+    T("ATF", "°F", "atf", 0, 215, 235, false, 104), T("T/C", "°F", "tc", 0, 220, 240, false, 104),
+    T("ECT", "°F", "ect", 0, 220, 235, false, 140), T("OIL", "°F", "oil", 0, 240, 260, false, 140),
+    T("GEAR", "", "gear"), T("VOLT", "V", "volt", 1, 13.2, 12.4, true)]},
+  eco: { hint: "<b>Hypermiler.</b> mpg is smoothed, so it shows the trend instead of jumping with your right foot. It drops on the climb and recovers on the flat. When you park, the drive gets a score and a cost.", tiles: [
+    T("MPG", "mpg", "mpg", 1, 14, 10, true), T("AVG", "mpg", "avg", 1), T("COST", "$", "cost", 2), T("RANGE", "mi", "range")]},
+  diag: { hint: "<b>Diagnosis.</b> Put the suspects on one screen: voltage, long-term fuel trims, temperatures. The voltage sags every so often here, and VOLT turns red when it does. Shotgun can record every value your car reports to a CSV file while you drive, so you can hand the shop proof instead of a story.", tiles: [
+    T("VOLT", "V", "volt", 1, 13.2, 12.4, true), T("LTFT 1", "%", "ltft1", 1, 10, 15), T("LTFT 2", "%", "ltft2", 1, 10, 15),
+    T("ECT", "°F", "ect", 0, 220, 235, false, 140), T("IAT", "°F", "iat", 0, 150, 170), T("CAT 1", "°F", "cat", 0, 1500, 1650)]},
+  daily: { hint: "<b>Daily driver.</b> A few numbers worth a glance. Fuel left is smoothed, so it doesn't swing every time the fuel sloshes in the tank.", tiles: [
+    T("ECT", "°F", "ect", 0, 220, 235, false, 140), T("FUEL", "gal", "fuel", 1, 4, 2, true),
+    T("RANGE", "mi", "range"), T("VOLT", "V", "volt", 1, 13.2, 12.4, true)]},
 };
 
 // ---------- units: default from the browser's region (no IP lookup, nothing leaves the browser) ----------
@@ -83,7 +86,7 @@ function metricDef(def) {
   const c = CONV[def.unit];
   if (units !== "metric" || !c) return { def, f: v => v };
   const f = v => (v == null ? v : c.f(v));
-  return { def: { ...def, label: def.label === "MPG" ? "L/100" : def.label === "AVG" ? "AVG L/100" : def.label, unit: c.to, warn: def.warn == null ? null : f(def.warn), bad: def.bad == null ? null : f(def.bad),
+  return { def: { ...def, label: def.label === "MPG" ? "L/100" : def.label, unit: c.to, warn: def.warn == null ? null : f(def.warn), bad: def.bad == null ? null : f(def.bad),
     cold: def.cold == null ? null : f(def.cold), low: c.flip ? !def.low : def.low, dec: c.dec ?? def.dec }, f };
 }
 
@@ -99,38 +102,84 @@ function fmt(def, v) {
   if (def.key === "gear") return String(v);
   return def.unit === "$" ? "$" + v.toFixed(2) : v.toFixed(def.dec);
 }
-const icon = st => st === "cold" ? ' <span class="ic" style="color:var(--cold)">❄</span>' : st === "warn" || st === "bad" ? ' <span class="ic" style="color:var(--' + st + ')">⚠</span>' : "";
+// Same rules as the app: ❄ below the cold limit, 🔥 for a hot temperature, ⚠ for anything else out of range.
+const icon = (st, def) => {
+  if (st === "cold") return ' <span class="ic" style="color:var(--cold)">❄</span>';
+  if (st !== "warn" && st !== "bad") return "";
+  const hot = /°/.test(def.unit) && !def.low;
+  return ` <span class="ic" style="color:var(--${st})">${hot ? "🔥" : "⚠"}</span>`;
+};
 function render(el, defs, d) {
   const sig = defs.map(x => x.label).join();
   if (el.dataset.p !== sig) {
     el.innerHTML = defs.map(() => `<div class="tile"><span class="l"></span><span class="v"></span><span class="bar"></span></div>`).join("");
     el.dataset.p = sig;
+    const n = defs.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3;   // same column rule as the app
+    el.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+    el.dataset.cols = cols;
   }
   defs.forEach((raw, i) => {
     const { def, f } = metricDef(raw);
     const v = f(d[def.key]), st = state(def, v), tile = el.children[i];
     tile.className = "tile " + st;
     const setH = (n, h) => { if (n.dataset.h !== h) { n.dataset.h = h; n.innerHTML = h; } };
-    setH(tile.querySelector(".l"), def.label + icon(st));
+    setH(tile.querySelector(".l"), def.label + icon(st, def));
     const deg = def.unit === "°F" || def.unit === "°C";
-    const unit = !def.unit || def.unit === "$" ? "" : deg ? `<small>${def.unit[1]}</small>` : `<small>${def.unit}</small>`;
+    const unit = !def.unit || def.unit === "$" ? "" : deg ? "" : `<small>${def.unit}</small>`;
     setH(tile.querySelector(".v"), fmt(def, v) + (v != null && deg ? "°" : "") + (v != null ? unit : ""));
   });
 }
 
-const LIVE = [["Engine coolant temperature", "ect", "°F", 0], ["Engine oil temperature", "oil", "°F", 0], ["Transmission fluid temperature", "atf", "°F", 0],
-  ["Torque converter temperature", "tc", "°F", 0], ["Control module voltage", "volt", " V", 1], ["Engine speed", "rpm", " rpm", 0],
-  ["Vehicle speed", "speed", " mph", 0], ["Calculated load", "load", " %", 0], ["Intake air temperature", "iat", "°F", 0],
-  ["Short term fuel trim", "trim", " %", 1], ["Fuel level", "fuel", " gal", 1], ["Ambient air temperature", "amb", "°F", 0]];
-function renderLive(d) {
+// ---------- Live Data: every value our Tundra reports, minus duplicates and sensors that are always empty ----------
+// Base units as recorded: temperatures °C, pressure psi, distance mi, fuel gal, speed mph.
+const LCONV = {
+  "°C": { us: ["°F", v => v * 9 / 5 + 32], metric: ["°C", v => v] },
+  "psi": { us: ["psi", v => v], metric: ["kPa", v => v * 6.895] },
+  "mi": { us: ["mi", v => v], metric: ["km", v => v * 1.609344] },
+  "mph": { us: ["mph", v => v], metric: ["km/h", v => v * 1.609344] },
+  "gal": { us: ["gal", v => v], metric: ["L", v => v * 3.78541] },
+};
+const fromSim = { ect: 1, oil: 1, atf: 1, tc: 1, iat: 1, cat: 1, cat12: 1, cat2: 1, amb: 1 };   // simulated in °F
+let LIVE = [];
+fetch("livedata.json").then(r => r.json()).then(rows => { LIVE = rows; buildLive(); });
+function liveValue(r, d) {
+  let v = r.k != null && d[r.k] != null ? d[r.k] : r.v;
+  if (r.k && fromSim[r.k]) v = (v - 32) * 5 / 9;
+  const c = LCONV[r.u], [u, f] = c ? c[units === "metric" ? "metric" : "us"] : [r.u, x => x];
+  v = f(v);
+  const dec = Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2;
+  const num = r.u === "" && r.n === "Gear" ? String(Math.round(v)) : v.toLocaleString("en-US", { maximumFractionDigits: dec, minimumFractionDigits: r.n === "Gear" ? 0 : Math.min(dec, 1) });
+  return num + (u ? (u.startsWith("°") ? u : " " + u) : "");
+}
+function buildLive() {
   const el = document.getElementById("liveList");
-  if (!el.children.length) el.innerHTML = LIVE.map(r => `<div><span class="d"></span><span class="n">${r[0]}</span><span class="v"></span><span class="p">+</span></div>`).join("");
-  LIVE.forEach((r, i) => {
-    const u = r[2].trim(), c = units === "metric" ? CONV[u] : null;
-    const v = c ? c.f(d[r[1]]) : d[r[1]];
-    el.children[i].querySelector(".v").textContent = v.toFixed(r[3]) + (c ? (u === "°F" ? "°C" : " " + c.to) : r[2]);
+  let g = "";
+  el.innerHTML = LIVE.map((r, i) => {
+    const h = r.g !== g ? `<div class="section-h" data-g="${r.g}">${r.g}</div>` : "";
+    g = r.g;
+    return h + `<div class="row" data-i="${i}" data-g="${r.g}"><span class="n">${r.n}</span><span class="v"></span><span class="p">+</span></div>`;
+  }).join("");
+  document.getElementById("liveCount").textContent = LIVE.length + " values";
+}
+function renderLive(d) {
+  if (!LIVE.length) return;
+  document.querySelectorAll("#liveList .row").forEach(row => {
+    if (row.hidden) return;
+    const v = row.querySelector(".v"), txt = liveValue(LIVE[+row.dataset.i], d);
+    if (v.textContent !== txt) v.textContent = txt;
   });
 }
+document.getElementById("liveSearch").oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  const shown = new Set();
+  document.querySelectorAll("#liveList .row").forEach(row => {
+    const r = LIVE[+row.dataset.i];
+    row.hidden = q && !(r.n + " " + r.g).toLowerCase().includes(q);
+    if (!row.hidden) shown.add(r.g);
+  });
+  document.querySelectorAll("#liveList .section-h").forEach(h => h.hidden = !shown.has(h.dataset.g));
+  frame();
+};
 
 let preset = "tow";
 const slots = {
@@ -141,6 +190,7 @@ const slots = {
 let t0 = performance.now();
 function frame() {
   const d = drive((performance.now() - t0) / 1000 * 1.6);
+  if (preset !== "diag") d.volt = 14.04 + wave(performance.now() / 1000, 31, 0.03);   // the voltage sag is the Diagnosis story only
   document.querySelectorAll("[data-tiles]").forEach(el => {
     if (el.offsetParent !== null) render(el, slots[el.dataset.tiles](), d);
   });
@@ -154,16 +204,20 @@ function setUnits(u) {
   frame();
 }
 document.querySelectorAll("[data-units]").forEach(b => b.onclick = () => setUnits(b.dataset.units));
-setInterval(frame, 500); setUnits(units);
+setInterval(frame, 1000); setUnits(units);
 
 const hint = document.getElementById("presetHint");
 function setPreset(p) {
-  preset = p; hint.textContent = PRESETS[p].hint;
+  preset = p; hint.innerHTML = PRESETS[p].hint;
   document.querySelectorAll("#presets .chip").forEach(c => c.classList.toggle("on", c.dataset.preset === p));
   frame();
 }
 document.querySelectorAll("#presets .chip").forEach(c => c.onclick = () => { t0 = performance.now(); setPreset(c.dataset.preset); });
 setPreset("tow");
+document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => {
+  t0 = performance.now(); setPreset(b.dataset.try);
+  document.getElementById("demo").scrollIntoView({ behavior: "smooth" });
+});
 
 document.querySelectorAll("[data-device]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-device]").forEach(x => x.classList.toggle("on", x === b));
@@ -235,7 +289,7 @@ function check() {
 // ---------- motion: scroll reveal, cursor-follow highlight, hero tilt, value flash ----------
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const liftSel = ".cards article,.feat-grid>div,.plan,.strip div,.opt,.signup,.result,.faq details,.real-grid figure,.any-app";
+  const liftSel = ".trick-grid article,.who-list button,.feat-grid>div,.plan,.strip div,.opt,.signup,.result,.faq details,.real-grid figure,.any-app";
   document.querySelectorAll(liftSel).forEach(el => {
     el.classList.add("lift");
     if (!el.classList.contains("reveal")) el.classList.add("reveal");

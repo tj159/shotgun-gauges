@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://shotgungauges.com/mark.png">
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="mark.png">
-<link rel="stylesheet" href="shotgun.css?v=4">
+<link rel="stylesheet" href="shotgun.css?v=5">
 </head>
 <body>
 
@@ -161,14 +161,19 @@
 
     <!-- CarPlay -->
     <div class="carplay" id="dev-carplay" hidden>
-      <div class="cp-dock"><span class="cp-time">9:41</span><i></i><i></i><i></i><i class="grid"></i></div>
+      <div class="cp-dock"><span class="cp-time">9:41</span><span class="cp-sig">▂▄▆ 5G</span><i></i><i></i><i></i><i class="grid"></i></div>
       <div class="cp-map">
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e8ece6"/><path d="M0 220 Q 120 200 180 140 T 400 40" stroke="#fff" stroke-width="18" fill="none"/><path d="M0 220 Q 120 200 180 140 T 400 40" stroke="#c9d3dc" stroke-width="2" fill="none"/><path d="M60 0 L 140 300" stroke="#fff" stroke-width="10"/><path d="M260 0 Q 240 150 300 300" stroke="#fff" stroke-width="8" fill="none"/><path d="M0 260 Q 60 250 100 300" fill="#bcd7ea"/><path d="M0 220 Q 120 200 180 140" stroke="#1e6bff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="180" cy="140" r="8" fill="#1e6bff" stroke="#fff" stroke-width="3"/></svg>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#1c1f24"/><path d="M0 70 Q 90 60 140 110 T 400 120" stroke="#2c3138" stroke-width="10" fill="none"/><path d="M60 0 L 140 300" stroke="#2c3138" stroke-width="12"/><path d="M260 0 Q 240 150 300 300" stroke="#2c3138" stroke-width="8" fill="none"/><path d="M0 250 Q 70 240 110 300 L0 300Z" fill="#1d2d3c"/><path d="M330 0 L400 0 400 60 Q 360 50 330 0Z" fill="#1f2a22"/><path d="M0 220 Q 120 200 180 140 T 400 40" stroke="#3a4049" stroke-width="18" fill="none"/><path d="M0 220 Q 120 200 180 140" stroke="#1e6bff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M180 140 Q 220 100 300 80" stroke="#1e6bff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="180" cy="140" r="9" fill="#1e6bff" stroke="#fff" stroke-width="3"/></svg>
+        <div class="cp-turn"><span class="cp-arrow">↱</span><div><b>0.4 mi</b><small>Ridge Rd</small></div></div>
+        <div class="cp-eta"><b>10:02</b><small>arrival</small><span>21 min · 14 mi</span></div>
       </div>
       <div class="cp-right">
-        <div class="cp-card cp-nav"><div><span class="cp-go">➤</span><small>Start</small></div><div><span class="cp-x">✕</span><small>Cancel</small></div></div>
-        <div class="cp-card cp-music"><span class="cp-art">▮▮▮▮</span><b>Not Playing</b><span class="cp-ctrl">◀◀ &nbsp; ▶ &nbsp; ▶▶</span></div>
-        <div class="cp-la" data-tiles="carplay"></div>
+        <div class="cp-card cp-music">
+          <div class="cp-np"><span class="cp-art" aria-hidden="true"></span><div class="cp-meta"><b>Open Road</b><small>The Passengers</small></div></div>
+          <div class="cp-prog"><span>1:24</span><i><em></em></i><span>-2:11</span></div>
+          <div class="cp-ctrl" aria-hidden="true"><span>⏮</span><span class="pp">⏸</span><span>⏭</span></div>
+        </div>
+        <div class="cp-card cp-live"><div class="cp-lahead"><span class="cp-mark">S</span>Shotgun</div><div class="cp-la" data-tiles="carplay"></div></div>
       </div>
     </div>
   </div>
@@ -334,6 +339,6 @@
   <p class="fine">For information only. Shotgun is not a safety system. Don't use your phone while driving. Shotgun is not affiliated with any vehicle manufacturer. Vehicle signal data adapted from the OBDb, CC BY-SA 4.0.</p>
 </footer>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

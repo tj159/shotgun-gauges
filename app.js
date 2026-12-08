@@ -1,5 +1,5 @@
 // Shotgun site: demo replay, car picker, news ticker. No tracking, no cookies.
-const BETA_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf_v4q4C4AEOqCunC9rOSulsGHhb2ZGJd-_NFyrj95nTId2Gg/viewform";
+const BETA_URL = "https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform";
 document.querySelectorAll("[data-beta]").forEach(a => { a.href = BETA_URL; a.target = "_blank"; a.rel = "noopener"; });
 
 // ---------- simulated drive (120 s loop, starts cold). Idle values come from a real recording of our 2014 Tundra. ----------

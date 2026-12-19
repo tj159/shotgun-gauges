@@ -1,8 +1,30 @@
 [
-  {"date": "2026-12-18", "text": "The public beta is open until Jan 19. Pro is free for testers. Sign up and your TestFlight link shows right away."},
-  {"date": "2026-12-18", "text": "New in the beta: a Car is off or asleep state, a fixed odometer picker, and Contact developer in Settings."},
-  {"date": "2026-12-06", "text": "New: several cars in one app, each with its own dashboard, logbook and drives."},
-  {"date": "2026-12-06", "text": "New: business mileage that logs itself, with a CSV export for taxes."},
-  {"date": "2026-12-05", "text": "New: a summary after every drive with fuel used, cost, mpg and an efficiency score."},
-  {"date": "2026-12-04", "text": "New: clear a code from the Lock Screen once you know what it is."}
+  {
+    "date": "2026-12-19",
+    "text": "Shotgun now has a community on Reddit: r/shotgungauges. Release notes and beta updates go there."
+  },
+  {
+    "date": "2026-12-18",
+    "text": "The public beta is open until Jan 19. Pro is free for testers. Sign up and your TestFlight link shows right away."
+  },
+  {
+    "date": "2026-12-18",
+    "text": "New in the beta: a Car is off or asleep state, a fixed odometer picker, and Contact developer in Settings."
+  },
+  {
+    "date": "2026-12-06",
+    "text": "New: several cars in one app, each with its own dashboard, logbook and drives."
+  },
+  {
+    "date": "2026-12-06",
+    "text": "New: business mileage that logs itself, with a CSV export for taxes."
+  },
+  {
+    "date": "2026-12-05",
+    "text": "New: a summary after every drive with fuel used, cost, mpg and an efficiency score."
+  },
+  {
+    "date": "2026-12-04",
+    "text": "New: clear a code from the Lock Screen once you know what it is."
+  }
 ]

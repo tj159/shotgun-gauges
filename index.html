@@ -50,7 +50,7 @@ footer{background:#000;color:#A3ABB8;font-size:13px;line-height:1.6;padding:28px
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.shot{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}@keyframes up{from{opacity:.2;transform:translateY(70px) scale(.95)}}}}
 @media(max-width:600px){.hero{padding-left:0;padding-right:0}.hero>:not(picture){margin-left:22px;margin-right:22px}.hero .btn{margin-left:0;margin-right:0}.shot{border-radius:44px}}
 .island{width:min(560px,100%);margin:clamp(52px,7vw,88px) auto 0;border-radius:64px 64px 0 0;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
-@media(max-width:600px){.hero picture img{width:min(420px,100%)}.island{border-radius:44px 44px 0 0}}
+@media(max-width:600px){.island{border-radius:44px 44px 0 0}}
 .widgets{display:flex;justify-content:center;gap:24px;width:min(920px,100%);margin:clamp(52px,7vw,88px) auto 0}
 .widgets img{min-width:0;filter:drop-shadow(0 18px 36px rgba(31,35,41,.18))}.widgets img:first-child{flex:1092 1 0}.widgets img:last-child{flex:510 1 0}
 @media(max-width:600px){.widgets{flex-direction:column;align-items:center;gap:20px}.widgets img:first-child,.widgets img:last-child{flex:none}.widgets img:last-child{width:47%}}
@@ -89,7 +89,7 @@ li{padding:clamp(12px,2.6svh,26px) 0;font-size:clamp(20px,2.3vw,28px)}li:nth-chi
 .split .log{flex:0 1 calc(var(--w)*2.15);object-position:0 0;border-radius:0}
 .split picture{display:contents}
 .hero{padding-left:22px;padding-right:22px}.hero>:not(picture){margin-left:0;margin-right:0}
-.hero picture img{width:min(420px,calc(100vw - 24px),calc((100svh - 370px - var(--gap))*.822))}
+.hero{justify-content:center}.hero .copy{margin:0}.hero picture img{width:calc(100vw - 24px);max-width:none;margin:clamp(36px,8svh,72px) -10px 0}
 .island{height:auto;width:min(420px,100%)}
 .widgets img:first-child{width:100%}
 ol{display:block}li{font-size:20px;padding:11px 0}li:nth-child(3){border-bottom:1px solid #D3DAE5}li small{font-size:14px;margin-top:4px}footer{font-size:11px}
@@ -102,7 +102,7 @@ ol{display:block}li{font-size:20px;padding:11px 0}li:nth-child(3){border-bottom:
 <section class="hero dark"><div class="copy"><h1>Finally, a useful passenger.</h1>
 <p class="sub">Your car’s vitals, live on CarPlay.</p>
 <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Join the free beta</a></div>
-<picture><source media="(max-width:600px)" srcset="media/hero-carplay-m.webp" width="738" height="898"><img src="media/hero-carplay.webp" width="1920" height="898" alt="CarPlay dashboard with nine Shotgun gauges. Coolant, transmission and oil temperatures are marked cold with a snowflake."></picture></section>
+<picture><img src="media/hero-carplay.webp" width="1920" height="898" alt="CarPlay dashboard with nine Shotgun gauges. Coolant, transmission and oil temperatures are marked cold with a snowflake."></picture></section>
 
 <section class="rise frost"><div class="copy"><h2>Up top, while you navigate.</h2>
 <p class="sub">Two gauges stay in the Dynamic Island while Maps has the screen.</p></div>

@@ -1,348 +1,146 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shotgun: your car's vitals, live on CarPlay</title>
-<meta name="description" content="Live gauges, trouble codes and a drive log for your car, on CarPlay and the Lock Screen. Works with a $20–30 Bluetooth OBD-II adapter.">
+<meta name="description" content="Live gauges, trouble codes and a drive log for your car, on CarPlay and the Lock Screen. Join the free beta.">
 <meta property="og:title" content="Shotgun: finally, a useful passenger">
 <meta property="og:description" content="Live gauges, plain-English trouble codes and a drive log on CarPlay and your Lock Screen.">
 <meta property="og:image" content="https://shotgungauges.com/media/og-share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://shotgungauges.com/media/og-share.png">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="mark.png">
-<link rel="stylesheet" href="shotgun.css?v=5">
-</head>
-<body>
+<style>
+@font-face{font-family:Inter;font-display:swap;src:url(media/inter.ttf) format('truetype');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 21px/1.45 Inter,-apple-system,sans-serif;color:#1F2329;background:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:"ss03","cv11"}
+a{color:#2F6FD6;text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #6AA8F5;outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+nav{position:sticky;top:0;z-index:5;height:56px;padding:0 max(22px,calc((100vw - 1080px)/2));display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+nav .logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:17px}nav img{width:28px;height:28px;border-radius:7px}
+.btn{display:inline-block;background:#2F6FD6;color:#fff;font-weight:600;font-size:19px;line-height:1;padding:18px 30px;border-radius:99px}
+.btn:hover{background:#2862c0;text-decoration:none}
+nav .btn{font-size:14px;padding:10px 17px}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1;text-wrap:balance}
+h1{font-size:clamp(52px,8.6vw,108px)}h2{font-size:clamp(44px,7vw,88px)}
+section{text-align:center;padding:clamp(96px,14vw,180px) 22px}
+.sub{color:#5B6270;font-size:clamp(20px,2.2vw,28px);line-height:1.35;letter-spacing:-.012em;margin:24px auto 0;max-width:25em;text-wrap:balance}
+.small{font-size:15px;color:#5B6270;margin-top:18px}
+.dark{background:#000;color:#fff}.dark .sub,.dark .small{color:#A3ABB8}
+.frost{background:#F4F6F9}
+.hero{margin-top:-56px;padding-top:calc(56px + clamp(48px,4.5vw,64px));padding-bottom:0}
+.hero .btn{margin-top:28px}
+.hero img{width:min(1080px,100%);margin:clamp(20px,2vw,32px) auto 0}
+.shot{width:min(380px,82vw);margin:clamp(52px,7vw,88px) auto 0;border-radius:52px}
+.frost .shot{box-shadow:0 30px 80px rgba(31,35,41,.13)}
+.cmp{width:min(860px,100%);margin:clamp(48px,6vw,80px) auto 0;border-collapse:collapse;font-size:clamp(15px,2vw,21px)}
+.cmp th,.cmp td{padding:24px 6px;border-bottom:1px solid #D3DAE5;width:21%;color:#5B6270;font-weight:400;vertical-align:middle}
+.cmp th:first-child,.cmp td:first-child{text-align:left;width:37%;color:#1F2329;font-weight:600;padding-left:0}
+.cmp thead th{font-weight:600;line-height:1.2}.cmp .us{color:#2F6FD6;font-weight:700}
+ol{list-style:none;width:min(720px,100%);margin:clamp(48px,6vw,80px) auto 0;text-align:left;counter-reset:n}
+li{counter-increment:n;display:flex;gap:clamp(20px,4vw,40px);padding:26px 0;border-bottom:1px solid #D3DAE5;font-size:clamp(23px,3vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+li:last-child{border:0}li:before{content:counter(n);color:#A3ABB8;min-width:.8em}
+li small{display:block;font-size:17px;font-weight:400;letter-spacing:0;line-height:1.45;color:#5B6270;margin-top:7px}
+.end img{width:96px;border-radius:22px;margin:0 auto 36px}.end .btn{margin-top:38px}
+footer{background:#000;color:#A3ABB8;font-size:13px;line-height:1.6;padding:28px 22px 44px;text-align:center}footer a{color:#D3DAE5;margin:0 9px;white-space:nowrap}footer p{max-width:720px;margin:0 auto 16px}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.shot{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}@keyframes up{from{opacity:.2;transform:translateY(70px) scale(.95)}}}}
+@media(max-width:600px){.hero{padding-left:0;padding-right:0}.hero>:not(picture){margin-left:22px;margin-right:22px}.hero .btn{margin-left:0;margin-right:0}.shot{border-radius:44px}}
+.island{width:min(560px,100%);margin:clamp(52px,7vw,88px) auto 0;border-radius:64px 64px 0 0;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+@media(max-width:600px){.hero picture img{width:min(420px,100%)}.island{border-radius:44px 44px 0 0}}
+.widgets{display:flex;justify-content:center;gap:24px;width:min(920px,100%);margin:clamp(52px,7vw,88px) auto 0}
+.widgets img{min-width:0;filter:drop-shadow(0 18px 36px rgba(31,35,41,.18))}.widgets img:first-child{flex:817 1 0}.widgets img:last-child{flex:382 1 0}
+@media(max-width:600px){.widgets{flex-direction:column;align-items:center;gap:20px}.widgets img:first-child,.widgets img:last-child{flex:none}.widgets img:last-child{width:47%}}
+/* full-page snap sections */
+html{scroll-snap-type:y mandatory}
+nav{position:fixed;left:0;right:0;background:none;transition:color .3s}
+nav .logo{color:#1F2329;transition:color .3s}nav.on-dark .logo{color:#fff}nav.on-blue .btn{background:#fff;color:#2F6FD6}
+section{min-height:100vh;min-height:100svh;padding:76px max(22px,calc((100vw - 1080px)/2)) 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;position:relative}
+h1{font-size:clamp(46px,min(8vw,13svh),104px)}h2{font-size:clamp(38px,min(6vw,10svh),80px)}
+.sub{margin-top:18px}
+.ink{background:#1F2329;color:#fff}.ink .sub{color:#A3ABB8}
+.blue{background:#2F6FD6;color:#fff}.blue .sub{color:#fff}
+.haze{background:#D3DAE5}.haze .sub{color:#45484F}
+.hero{--gap:clamp(28px,5svh,56px);margin-top:0;padding-top:76px;padding-bottom:var(--gap);justify-content:space-between}
+.hero .copy{margin:auto 0}
+.hero .btn{margin-top:24px}
+.hero img{width:min(1240px,calc(100vw - 44px),calc((100svh - 446px - var(--gap))*2.138));margin:20px auto 0}
+.rise{padding-bottom:0;justify-content:space-between}.rise .copy{margin:auto 0}
+.island{width:auto;max-width:100%;height:min(640px,calc(100svh - 330px));margin:24px auto 0}
+.split{display:grid;grid-template-columns:1fr auto;gap:clamp(32px,6vw,96px);text-align:left}
+.split .sub{margin-left:0}
+.split .shot{width:auto;height:min(820px,calc(100svh - 130px));margin:0;border-radius:clamp(34px,5.6svh,52px)}
+.flip .copy{order:2}.flip{grid-template-columns:auto 1fr}
+.widgets{margin-top:clamp(36px,7svh,80px)}
+.cmp{margin-top:clamp(24px,5svh,64px)}.cmp th,.cmp td{padding:clamp(12px,2.6svh,24px) 6px}
+ol{width:min(980px,100%);margin-top:clamp(24px,5svh,64px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:64px}
+li{padding:clamp(12px,2.6svh,26px) 0;font-size:clamp(20px,2.3vw,28px)}li:nth-child(3){border:0}li small{font-size:15px}
+.end{padding-bottom:0}.end .copy{margin:auto 0}footer{background:none;padding:20px 0 24px}
+@media(max-width:760px){
+.split{display:flex;padding-bottom:0;justify-content:space-between;text-align:center;gap:24px}.split .copy{order:0;margin:auto 0}.split .sub{margin-left:auto}
+.split .shot{height:auto;width:min(330px,80vw);margin-bottom:calc(-1*max(0px,min(330px,80vw)*2.174 - (100svh - 330px)))}
+.hero{padding-left:22px;padding-right:22px}.hero>:not(picture){margin-left:0;margin-right:0}
+.hero picture img{width:min(420px,calc(100vw - 24px),calc((100svh - 370px - var(--gap))*.822))}
+.island{height:auto;width:min(420px,100%)}
+.widgets img:first-child{width:100%}
+ol{display:block}li{font-size:20px;padding:11px 0}li:nth-child(3){border-bottom:1px solid #D3DAE5}li small{font-size:14px;margin-top:4px}footer{font-size:11px}
+}
+@media(max-height:560px){html{scroll-snap-type:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:none}}
+</style></head><body>
+<nav class="on-dark"><a class="logo" href="#"><img src="media/mark.png" alt="">Shotgun</a><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Join the beta</a></nav>
 
-<div class="ticker" aria-label="Latest Shotgun news">
-  <span class="ticker-label">News</span>
-  <div class="ticker-track"><div class="ticker-move" id="ticker"></div></div>
-  <a class="ticker-cta" href="#news">Join the beta</a>
-</div>
+<section class="hero dark"><div class="copy"><h1>Finally, a useful passenger.</h1>
+<p class="sub">Your car’s vitals, live on CarPlay.</p>
+<a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Join the free beta</a></div>
+<picture><source media="(max-width:600px)" srcset="media/hero-carplay-m.webp" width="738" height="898"><img src="media/hero-carplay.webp" width="1920" height="898" alt="CarPlay dashboard with nine Shotgun gauges. Coolant, transmission and oil temperatures are marked cold with a snowflake."></picture></section>
 
-<header class="nav">
-  <a class="logo" href="#top"><img src="mark.png" alt="" width="30" height="30"><span>Shotgun</span></a>
-  <nav>
-    <a href="#demo">Try it</a>
-    <a href="#features">Features</a>
-    <a href="#compare">Compare</a>
-    <a href="#cars">Your car</a>
-    <a href="#pricing">Pricing</a>
-  </nav>
-  <a class="btn small" data-beta href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Join the beta</a>
-</header>
+<section class="rise frost"><div class="copy"><h2>Up top, while you navigate.</h2>
+<p class="sub">Two gauges stay in the Dynamic Island while Maps has the screen.</p></div>
+<img class="island" src="media/island.webp" width="920" height="780" alt="iPhone with a maps app open and coolant and transmission temperature, both 91 degrees, in the Dynamic Island"></section>
 
-<main id="top">
+<section class="split ink"><div class="copy"><h2>On your Lock Screen, too.</h2>
+<p class="sub">No CarPlay? Your iPhone shows the same gauges.</p></div>
+<img class="shot" src="media/lock.webp" width="920" height="2000" alt="iPhone Lock Screen with nine live Shotgun gauges. Coolant, transmission and oil temperatures are marked cold with a snowflake."></section>
 
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">For iPhone · CarPlay · Lock Screen</p>
-    <h1>Finally, a useful passenger.</h1>
-    <p class="h1sub">Your car's vitals, live on CarPlay.</p>
-    <p class="lede">Plug a $30 adapter in under the dash and your car's real numbers show up on CarPlay and the Lock Screen: temperatures, voltage, gear, fuel and codes. You drive. Shotgun watches and tells you when something needs a look.</p>
-    <div class="cta-row">
-      <a class="btn" data-beta href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Join the beta</a>
-      <a class="btn ghost" href="#demo">Try the demo</a>
-    </div>
-    <p class="fine">Works with most cars from 1996 on and a ~$30 Bluetooth adapter. Try Pro free for 14 days.</p>
-  </div>
-  <figure class="hero-photo">
-    <img src="media/carplay-tundra.webp" alt="Shotgun's gauges on the CarPlay screen of a 2014 Toyota Tundra, next to Maps and Now Playing" width="1000" height="1333">
-    <figcaption>Our 2014 Tundra on a cold morning. Oil is still blue.</figcaption>
-  </figure>
-</section>
+<section class="split flip"><div class="copy"><h2>Check engine, in plain English.</h2>
+<p class="sub">What the code means and how urgent it usually is.</p></div>
+<img class="shot" src="media/code.webp" width="900" height="1957" alt="Shotgun explaining trouble code P0442, a small fuel vapor leak"></section>
 
-<section class="strip">
-  <div><b>Nothing to mount</b>The adapter sits out of sight under the dash.</div>
-  <div><b>No extra screen</b>The gauges go on CarPlay.</div>
-  <div><b>Nothing to open</b>Readings stay on the Lock Screen while you drive.</div>
-  <div><b>No code reader to carry</b>Codes and what they mean are on your phone.</div>
-</section>
+<section class="split blue"><div class="copy"><h2>Every drive, logged.</h2>
+<p class="sub">Miles, fuel and what it cost you.</p></div>
+<img class="shot" src="media/log.webp" width="900" height="1955" alt="Shotgun logbook with six months of fuel cost"></section>
 
-<!-- DEMO -->
-<section id="demo" class="demo">
-  <p class="eyebrow">Try it</p>
-  <h2>Take it for a drive</h2>
-  <p class="sub">Pick how you drive, then tap through the app, the Lock Screen and CarPlay. It's a simulated drive built on a real recording from our 2014 Tundra.</p>
+<section class="haze"><h2>Your last drive, at a glance.</h2>
+<p class="sub">Home Screen widgets show your mpg, what the drive cost and how much fuel is left.</p>
+<div class="widgets"><img src="media/widget-m.webp" width="817" height="380" alt="Medium Shotgun widget: last drive 16.9 mpg, 102 miles, 1 hour 34 minutes, $17.85, fuel at 53 percent"><img src="media/widget-s.webp" width="382" height="380" alt="Small Shotgun widget: last drive 16.9 mpg, 102 miles, $17.85, fuel at 53 percent"></div></section>
 
-  <div class="chips" id="presets">
-    <button class="chip on" data-preset="tow">Towing</button>
-    <button class="chip" data-preset="eco">Hypermiler</button>
-    <button class="chip" data-preset="diag">Diagnosis</button>
-    <button class="chip" data-preset="daily">Daily driver</button>
-  </div>
+<section id="compare"><h2>How it compares.</h2>
+<table class="cmp"><thead><tr><th><span hidden>Feature</span></th><th class="us">Shotgun</th><th>Most OBD apps</th><th>Add-on gauges</th></tr></thead><tbody>
+<tr><td>On CarPlay</td><td class="us">Yes</td><td>Rarely</td><td>No</td></tr>
+<tr><td>On your Lock Screen</td><td class="us">Yes</td><td>Rarely</td><td>No</td></tr>
+<tr><td>Codes explained</td><td class="us">Yes</td><td>Varies</td><td>Varies</td></tr>
+<tr><td>Drive log</td><td class="us">Yes</td><td>Varies</td><td>No</td></tr></tbody></table>
+<p class="small">Typical products in each category. Features vary.</p></section>
 
-  <p class="preset-hint" id="presetHint" aria-live="polite"></p>
+<section class="frost" id="start"><h2>Getting in is easy.</h2>
+<ol><li><div>Fill out the form.</div></li>
+<li><div>Check your email.</div></li>
+<li><div>Install TestFlight.<small>Apple’s free app for trying betas.</small></div></li>
+<li><div>Install Shotgun.</div></li>
+<li><div>Plug in an OBD-II adapter.<small>Need one? <a href="https://link.amazon/B0iwT85pa" rel="sponsored noopener" target="_blank">Get the one we test with</a>, about $30. Affiliate link: we may earn a commission.</small></div></li>
+<li><div>Open the app and drive.<small>It walks you through setup while you’re parked.</small></div></li></ol></section>
 
-  <div class="switches">
-  <div class="device-switch">
-    <button class="seg on" data-device="phone">App</button>
-    <button class="seg" data-device="lock">Lock Screen</button>
-    <button class="seg" data-device="carplay">CarPlay</button>
-  </div>
-  <div class="device-switch units">
-    <button class="seg" data-units="us">°F · mph</button>
-    <button class="seg" data-units="metric">°C · km/h</button>
-  </div>
-  </div>
+<section class="dark end"><div class="copy"><img src="media/mark.png" alt=""><h2>Call shotgun.</h2>
+<p class="sub">Free for beta testers until January 19.</p>
+<a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Join the free beta</a>
+<p class="small">Needs iOS 26 or newer. CarPlay is optional.</p></div>
 
-  <div class="stage">
-    <!-- iPhone app -->
-    <div class="iphone" id="dev-phone">
-      <div class="island"></div>
-      <div class="app">
-        <div class="status"><span>9:41</span><span class="sb">▮▮▮ ◠ ▭</span></div>
-
-        <div class="view on" data-view="dash">
-          <div class="navbar"><span></span><b>Shotgun</b><span class="glassbtn">Edit</span></div>
-          <div class="card demo-card"><span class="led"></span><div><b>Demo drive</b><small>Simulated data, no adapter needed</small></div><span class="glassbtn">Stop</span></div>
-          <div class="grid9" data-tiles="phone"></div>
-          <button class="card code-banner" data-goto="codes"><span class="engine">●</span><div><b>1 trouble code</b><small>P0455 · EVAP System Leak Detected (large leak)</small></div><span class="chev">›</span></button>
-        </div>
-
-        <div class="view" data-view="live">
-          <div class="bigtitle">Live Data <small id="liveCount"></small></div>
-          <input class="search" id="liveSearch" type="search" placeholder="Search" aria-label="Search values" autocomplete="off">
-          <div class="livelist" id="liveList"></div>
-        </div>
-
-        <div class="view" data-view="codes">
-          <div class="bigtitle">Codes</div>
-          <div class="card code-card">
-            <div class="code-row"><span class="code">P0455</span><span class="sev warn">Check soon</span></div>
-            <h4>EVAP System Leak Detected (large leak)</h4>
-            <p>Most often a loose or worn gas cap. Tighten it until it clicks and drive a day or two; the light usually goes off by itself.</p>
-            <button class="pill" id="clearBtn">Clear code</button>
-            <p class="small" id="clearNote">Clear it after you've fixed the cause. Clearing doesn't fix anything by itself.</p>
-          </div>
-          <div class="card code-card">
-            <div class="code-row"><span class="code">Readiness</span><span class="sev ok">6 of 7 ready</span></div>
-            <p>The evaporative system monitor hasn't finished yet. That's normal right after a code was cleared.</p>
-          </div>
-        </div>
-
-        <div class="view" data-view="log">
-          <div class="bigtitle">Logbook</div>
-          <div class="section-h">Drives</div>
-          <div class="card drive">
-            <div class="drive-top"><b>This morning</b><span class="score">82</span></div>
-            <div class="drive-grid"><span data-us="18.4 mi" data-metric="29.6 km"></span><span data-us="0.9 gal" data-metric="3.4 L"></span><span>$3.12</span><span data-us="20.4 mpg" data-metric="11.5 L/100"></span></div>
-            <button class="pill tag" data-tag>Mark as business</button>
-          </div>
-          <div class="card drive">
-            <div class="drive-top"><b>Yesterday</b><span class="score mid">71</span></div>
-            <div class="drive-grid"><span data-us="42.0 mi" data-metric="67.6 km"></span><span data-us="2.6 gal" data-metric="9.8 L"></span><span>$8.95</span><span data-us="16.2 mpg" data-metric="14.5 L/100"></span></div>
-            <button class="pill tag on" data-tag>Business</button>
-          </div>
-          <div class="section-h">Service</div>
-          <div class="card service"><b>Oil change</b><span data-us="due in 1,240 mi" data-metric="due in 2,000 km"></span></div>
-        </div>
-
-        <nav class="tabbar">
-          <button class="tab on" data-tab="dash"><i>◔</i>Dashboard</button>
-          <button class="tab" data-tab="live"><i>∿</i>Live Data</button>
-          <button class="tab" data-tab="codes"><i>⚙</i>Codes</button>
-          <button class="tab" data-tab="log"><i>▤</i>Logbook</button>
-        </nav>
-      </div>
-    </div>
-
-    <!-- Lock Screen -->
-    <div class="iphone" id="dev-lock" hidden>
-      <div class="island"></div>
-      <div class="lockscreen">
-        <div class="status"><span>US Mobile</span><span class="sb">◠ ▭</span></div>
-        <div class="lock-date">Monday, December 7</div>
-        <div class="lock-time">9:41</div>
-        <div class="la-panel"><div class="la-grid" data-tiles="lock"></div><span class="demo-badge">DEMO</span></div>
-        <div class="notif"><b>Shotgun</b><span data-us="Drive finished: 18.4 mi · $3.12 · 20.4 mpg · score 82" data-metric="Drive finished: 29.6 km · $3.12 · 11.5 L/100 km · score 82"></span><span class="actions"><em>Business</em><em>Personal</em></span></div>
-      </div>
-    </div>
-
-    <!-- CarPlay -->
-    <div class="carplay" id="dev-carplay" hidden>
-      <div class="cp-dock"><span class="cp-time">9:41</span><span class="cp-sig">▂▄▆ 5G</span><i></i><i></i><i></i><i class="grid"></i></div>
-      <div class="cp-map">
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#1c1f24"/><path d="M0 70 Q 90 60 140 110 T 400 120" stroke="#2c3138" stroke-width="10" fill="none"/><path d="M60 0 L 140 300" stroke="#2c3138" stroke-width="12"/><path d="M260 0 Q 240 150 300 300" stroke="#2c3138" stroke-width="8" fill="none"/><path d="M0 250 Q 70 240 110 300 L0 300Z" fill="#1d2d3c"/><path d="M330 0 L400 0 400 60 Q 360 50 330 0Z" fill="#1f2a22"/><path d="M0 220 Q 120 200 180 140 T 400 40" stroke="#3a4049" stroke-width="18" fill="none"/><path d="M0 220 Q 120 200 180 140" stroke="#1e6bff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M180 140 Q 220 100 300 80" stroke="#1e6bff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="180" cy="140" r="9" fill="#1e6bff" stroke="#fff" stroke-width="3"/></svg>
-        <div class="cp-turn"><span class="cp-arrow">↱</span><div><b>0.4 mi</b><small>Ridge Rd</small></div></div>
-        <div class="cp-eta"><b>10:02</b><small>arrival</small><span>21 min · 14 mi</span></div>
-      </div>
-      <div class="cp-right">
-        <div class="cp-card cp-music">
-          <div class="cp-np"><span class="cp-art" aria-hidden="true"></span><div class="cp-meta"><b>Open Road</b><small>The Passengers</small></div></div>
-          <div class="cp-prog"><span>1:24</span><i><em></em></i><span>-2:11</span></div>
-          <div class="cp-ctrl" aria-hidden="true"><span>⏮</span><span class="pp">⏸</span><span>⏭</span></div>
-        </div>
-        <div class="cp-card cp-live"><div class="cp-lahead"><span class="cp-mark">S</span>Shotgun</div><div class="cp-la" data-tiles="carplay"></div></div>
-      </div>
-    </div>
-  </div>
-  <p class="fine center">Simulated data. The real app reads your car through a Bluetooth OBD-II adapter. Never use your phone while driving.</p>
-</section>
-
-<!-- TRICKS -->
-<section class="tricks">
-  <p class="eyebrow">The details</p>
-  <h2>Small things that make it easy to live with</h2>
-  <div class="trick-grid">
-    <article><span class="ti">✓</span><h3>Known codes</h3><p>Got a code you already know about? Mark it as known. It stops tinting the Lock Screen and CarPlay, and a new code still shows up right away.</p></article>
-    <article><span class="ti">≈</span><h3>Fuel that doesn't slosh</h3><p>Fuel level and mpg are smoothed, so the numbers don't jump every time you brake or take a corner.</p></article>
-    <article><span class="ti">❄</span><h3>Cold and hot at a glance</h3><p>A snowflake while the engine or transmission is still cold, a flame when a temperature runs hot. The whole tile tints, so you see it without reading the number.</p></article>
-    <article><span class="ti">⇄</span><h3>Knows which car you're in</h3><p>Shotgun recognizes the car by its VIN, the adapter or the car's Bluetooth and switches gauges by itself.</p></article>
-    <article><span class="ti">▤</span><h3>Drives log themselves</h3><p>Distance, fuel, cost and a score for every drive. Tap Business on the notification and the mileage report is done.</p></article>
-    <article><span class="ti">⌫</span><h3>Clear a code from the Lock Screen</h3><p>Fixed the gas cap? Clear the code with two taps on the Lock Screen. If you're moving, Shotgun waits until you stop.</p></article>
-  </div>
-</section>
-
-<!-- WHO -->
-<section class="who">
-  <p class="eyebrow">Who it's for</p>
-  <h2>Anyone who wants to know what the car is doing</h2>
-  <div class="who-list">
-    <button data-try="tow"><b>Towing</b><span>Transmission and oil temperature on the climb.</span></button>
-    <button data-try="eco"><b>Saving fuel</b><span>mpg and cost per drive.</span></button>
-    <button data-try="diag"><b>Chasing a problem</b><span>Voltage, trims, a CSV for the shop.</span></button>
-    <button data-try="daily"><b>Just driving</b><span>A few numbers and what the check engine light means.</span></button>
-  </div>
-</section>
-
-<!-- FEATURES -->
-<section id="features" class="features">
-  <p class="eyebrow">Features</p>
-  <h2>What it does</h2>
-  <div class="feat-grid">
-    <div><h3>Gauges</h3><p>Up to 9 values on CarPlay, the Lock Screen and the Dynamic Island, with your own limits.</p></div>
-    <div><h3>Codes <span class="pro">Pro</span></h3><p>Code numbers are free. With Pro: what the check engine light means in plain English, how urgent it is, and a clear button for after the fix.</p></div>
-    <div><h3>Logbook <span class="pro">Pro</span></h3><p>Every drive with distance, fuel and cost. Business miles, fill-ups and service reminders.</p></div>
-    <div><h3>Live Data <span class="pro">Pro</span></h3><p>Every value your car reports, searchable. Record any of them to a CSV file.</p></div>
-  </div>
-  <details class="allfeat">
-    <summary>Full feature list</summary>
-    <ul>
-      <li>Transmission, oil and coolant temperature, voltage, gear, boost, fuel, mpg and more, depending on the car</li>
-      <li>Presets for towing, daily driving and EVs, or build your own</li>
-      <li>Tire size correction for speed and distance</li>
-      <li>Stored, pending and permanent codes, freeze frame and readiness monitors</li>
-      <li>Plain-English explanations for 9,000+ codes</li>
-      <li>Ask Siri what the check engine light means</li>
-      <li>A summary after each drive, or once a day or week</li>
-      <li>Business mileage totals and CSV export</li>
-      <li>Home and Lock Screen widgets <span class="pro">Pro</span></li>
-      <li>Several cars <span class="pro">Pro</span></li>
-      <li>Custom PIDs <span class="pro">Pro</span></li>
-      <li>Diagnostics screen for the adapter and the phone</li>
-      <li>Turn off whatever you don't use</li>
-    </ul>
-  </details>
-  <p class="fine">Which values show depends on the car. Transmission temperature, for example, needs make-specific data.</p>
-</section>
-
-<!-- COMPARE -->
-<section id="compare" class="compare">
-  <p class="eyebrow">Compare</p>
-  <h2>Why not a gauge monitor or a scan tool?</h2>
-  <div class="any-app reveal">
-    <div class="any-app-text">
-      <h3>Keep the apps you already use</h3>
-      <p>Shotgun's gauges sit on the CarPlay dashboard as a Live Activity, next to Google Maps, Waze, Apple Maps, Spotify or a podcast. Most OBD apps keep their data inside their own app, so on CarPlay you leave your map to look at it.</p>
-    </div>
-    <div class="any-app-icons" aria-hidden="true"><span style="--c:#34a853">Maps</span><span style="--c:#33ccff">Waze</span><span style="--c:#1db954">Spotify</span><span style="--c:#9b59ff">Podcasts</span><span class="sg">+ Shotgun</span></div>
-  </div>
-  <div class="opts">
-    <figure class="opt us reveal"><img src="media/carplay-tundra.webp" alt="Shotgun on CarPlay"><figcaption><b>Shotgun</b>Gauges on the CarPlay dashboard, next to your map</figcaption></figure>
-    <figure class="opt reveal"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="8" y="62" width="144" height="30" rx="6" fill="#1b2230"/><rect x="40" y="20" width="80" height="46" rx="6" fill="#0d1117" stroke="#3a4352" stroke-width="2"/><rect x="48" y="28" width="64" height="30" rx="3" fill="#0f3d2e"/><text x="80" y="48" fill="#5ff59a" font-size="13" text-anchor="middle" font-family="monospace">198°F</text><path d="M80 66 C 80 80 60 84 30 86" stroke="#556" stroke-width="2" fill="none"/><circle cx="30" cy="86" r="3" fill="#889"/></svg><figcaption><b>Dash gauge monitor</b>A second screen on the dash with a cable to the port</figcaption></figure>
-    <figure class="opt reveal"><img src="media/alt-handheld.webp" alt="Screen of a handheld OBD-II reader showing abbreviations like SHRTFT1 and LOAD_PCT" loading="lazy"><figcaption><b>Handheld code reader</b>A cable to the port, a small screen and labels like SHRTFT1. Lives in the glovebox.</figcaption></figure>
-    <figure class="opt reveal"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="58" y="6" width="44" height="88" rx="9" fill="#111" stroke="#3a4352" stroke-width="2"/><rect x="63" y="14" width="34" height="72" rx="5" fill="#1b2230"/><circle cx="80" cy="42" r="14" fill="none" stroke="#5ac8fa" stroke-width="4" stroke-dasharray="60 30"/><rect x="68" y="64" width="24" height="5" rx="2" fill="#3a4352"/><rect x="68" y="72" width="16" height="5" rx="2" fill="#3a4352"/></svg><figcaption><b>Phone OBD apps</b>Car Scanner, OBD Fusion: the app has to stay open on the phone</figcaption></figure>
-    <figure class="opt reveal"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="10" y="16" width="140" height="68" rx="8" fill="#111" stroke="#3a4352" stroke-width="2"/><rect x="16" y="22" width="20" height="56" rx="4" fill="#232a35"/><rect x="40" y="22" width="104" height="56" rx="4" fill="#1b2230"/><rect x="48" y="30" width="60" height="6" rx="2" fill="#5b6575"/><rect x="48" y="42" width="44" height="6" rx="2" fill="#5b6575"/><rect x="48" y="54" width="52" height="6" rx="2" fill="#5b6575"/><text x="128" y="70" fill="#8d97a8" font-size="8" text-anchor="middle">own app</text></svg><figcaption><b>CarPlay OBD apps</b>Pelican: values inside its own CarPlay app</figcaption></figure>
-  </div>
-  <div class="table-wrap">
-  <table class="cmp">
-    <thead><tr><th></th><th class="us">Shotgun</th><th>Dash gauge monitor<small>ScanGauge, Edge Insight</small></th><th>Handheld reader</th><th>Phone OBD app<small>Car Scanner, OBD Fusion</small></th><th>CarPlay OBD app<small>Pelican</small></th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Gauges on CarPlay, next to your map</th><td class="us"><span class="y">✓</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="m">Most don't</span></td><td><span class="m">Inside its own app</span></td></tr>
-      <tr><th scope="row">Glance without opening an app</th><td class="us"><span class="y">✓</span><small>Lock Screen and CarPlay</small></td><td><span class="y">✓</span><small>On its own screen</small></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="m">Varies</span></td></tr>
-      <tr><th scope="row">Nothing extra on the dash</th><td class="us"><span class="y">✓</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td><td><span class="m">Phone mount</span></td><td><span class="y">✓</span></td></tr>
-      <tr><th scope="row">Codes in plain English</th><td class="us"><span class="y">✓</span></td><td><span class="m">Basic</span></td><td><span class="m">Varies</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
-      <tr><th scope="row">Drive log and business miles</th><td class="us"><span class="y">✓</span><small>Pro</small></td><td><span class="m">Trip data</span></td><td><span class="n">–</span></td><td><span class="m">Varies</span></td><td><span class="m">Paid plan</span></td></tr>
-      <tr><th scope="row">Price</th><td class="us"><b>Free</b><small>or Pro $4.99/mo, $39.99/yr or $69.99 once, + ~$30 adapter</small></td><td><b>$270–550</b></td><td><b>$20–100</b></td><td><b>Free–$10</b><small>+ adapter</small></td><td><b>Free tier</b><small>+ paid plans</small></td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="fine">Based on public product pages and retailer prices, December 2026 (Pelican: its own comparison page describes CarPlay values as a list inside the Pelican app). Illustrations show product types, not specific products. Handheld reader photo: KarleHorn, <a href="https://commons.wikimedia.org/wiki/File:OBD2_Datenanzeigee.JPG">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped. Each product has strengths we don't list here: dash monitors work in cars without CarPlay, and some diesel monitors read sensors that need extra hardware. ScanGauge, Edge, Car Scanner, OBD Fusion and Pelican are trademarks of their owners; Shotgun isn't affiliated with any of them.</p>
-</section>
-
-<!-- CARS -->
-<section id="cars" class="cars">
-  <p class="eyebrow">Your car</p>
-  <h2>Will it work with my car?</h2>
-  <p class="sub">Every car and light truck sold in the US since 1996 has an OBD-II port, so the basics work. For many models Shotgun also reads make-specific values like transmission temperature. Pick yours:</p>
-  <div class="picker">
-    <label>Make<select id="make"><option value="">Choose a make</option></select></label>
-    <label>Model<select id="model" disabled><option value="">Choose a model</option></select></label>
-    <label>Year<select id="year"></select></label>
-  </div>
-  <div class="result" id="carResult" aria-live="polite"></div>
-</section>
-
-<!-- PRICING -->
-<section id="pricing" class="pricing">
-  <p class="eyebrow">Pricing</p>
-  <h2>Try Pro free for 14 days</h2>
-  <p class="fine">In the public beta (TestFlight), Pro is free until Jan 19.</p>
-  <div class="plans">
-    <div class="plan"><h3>Free</h3><p class="price">$0</p><ul><li>Up to 6 gauges, live for the first 3 minutes of each drive</li><li>Trouble code numbers</li><li>Demo mode</li></ul></div>
-    <div class="plan hl"><h3>Pro Monthly</h3><p class="price">$4.99<span>/month</span></p><ul><li>Up to 9 gauges for the whole drive</li><li>What each code means, how urgent it is, and clearing it</li><li>Live Data, CSV recordings and custom PIDs</li><li>Logbook, fuel costs and business miles</li><li>Widgets and several cars</li></ul></div>
-    <div class="plan"><h3>Pro Yearly</h3><p class="price">$39.99<span>/year</span></p><ul><li>Everything in Pro</li></ul></div>
-    <div class="plan"><h3>Pro Lifetime</h3><p class="price">$69.99<span> once</span></p><ul><li>Everything in Pro</li><li>No subscription</li></ul></div>
-  </div>
-  <p class="fine center">Prices in USD. The App Store shows the price for your country before you buy. The 14-day trial is for eligible new subscribers to Pro Monthly or Pro Yearly. It becomes a paid subscription when it ends, and subscriptions renew automatically, unless you cancel at least 24 hours before the end of the period. Cancel in Settings → your name → Subscriptions. <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
-
-  <h3 class="adapters-h" id="adapter">You also need an adapter</h3>
-  <div class="adapters">
-    <div class="adapter rec"><span class="tag">What we use</span><h4>Vgate vLink iCar 2.0</h4><p class="price">about $30</p>
-      <p>The one we build and test with. Plugs in under the dash, wakes up when you start the car.</p>
-      <a class="btn small" href="https://link.amazon/B0iwT85pa" target="_blank" rel="sponsored noopener">View on Amazon</a></div>
-    <div class="adapter"><span class="tag">Cheaper</span><h4>Vgate iCar Pro BLE 4.0</h4><p class="price">about $20</p>
-      <ul><li>Several versions share the name. Only the BLE 4.0 one works with iPhone; the Bluetooth 3.0 and Wi-Fi ones don't.</li>
-      <li>Older chip: with many tiles or a full CSV recording, values update less often.</li>
-      <li>We've tested it less than the vLink.</li></ul>
-      <a class="btn small ghost" href="https://www.amazon.com/s?k=Vgate+iCar+Pro+BLE+4.0&amp;tag=tillmannhuebn-20" target="_blank" rel="sponsored noopener">View on Amazon</a></div>
-  </div>
-  <p class="fine center">These are affiliate links. As an Amazon Associate we earn from qualifying purchases, at no extra cost to you. Other Bluetooth LE adapters often work. OBDLink MX+ and LX (Bluetooth Classic) and Wi-Fi adapters don't.</p>
-</section>
-
-<!-- NEWS -->
-<section id="news" class="news">
-  <p class="eyebrow">News</p>
-  <h2>What's new</h2>
-  <ul class="newslist" id="newslist"></ul>
-  <div class="signup">
-    <div><h3>Get the beta and the news</h3><p>Tell us your car and email. Your TestFlight link shows on the next screen, and we'll email it to you too. The beta is open until Jan 19 and Pro is free for testers. You also agree to a few short check-in emails during the beta; reply STOP to any of them to opt out. Shotgun news is a separate choice. Our <a href="privacy.html">Privacy Policy</a> says what we do with your answers and when we delete them.</p></div>
-    <a class="btn" data-beta href="https://docs.google.com/forms/d/e/1FAIpQLScp-q2nisdR1Sn4-zU6n5GeVyt-LE2AQ2BC55xEds_4XxYtRg/viewform" target="_blank" rel="noopener">Sign up</a>
-  </div>
-  <p class="fine">Release notes and beta updates go on <a href="https://www.reddit.com/r/shotgungauges/" target="_blank" rel="noopener">r/shotgungauges</a>. Join to follow along, ask questions or share what you see in your car.</p>
-</section>
-
-<!-- FAQ -->
-<section class="faq">
-  <h2>Questions</h2>
-  <details><summary>What do I need?</summary><p>An iPhone on iOS 26, a Bluetooth LE OBD-II adapter (<a href="#adapter">$20–30</a>) and a car or truck from 1996 or later. CarPlay is optional: everything also shows on the Lock Screen.</p></details>
-  <details><summary>Is there an Android version?</summary><p>Not yet. Shotgun is built around CarPlay and Live Activities, which are iPhone features.</p></details>
-  <details><summary>Does it change anything in my car?</summary><p>Shotgun reads data. The one thing it can change is trouble codes: if you ask it to clear them and confirm, it sends the standard "clear codes" request, and only while the car is standing still.</p></details>
-  <details><summary>What data do you collect?</summary><p>The app sends us nothing: no account, no analytics, no tracking. Your drives and logbook are stored on your phone and, unless you turn it off, backed up to your own iCloud, which we can't read. If you sign up here, email us or test the beta, we do get some data. The <a href="privacy.html">Privacy Policy</a> explains what.</p></details>
-  <details><summary>Who makes it?</summary><p>TJ built the first version for his own truck. A photo of it got a few thousand likes and a lot of "where do I get this?", so it turned into an app. Shotgun is published by Technically Working LLC.</p></details>
-</section>
-
-</main>
-
-<footer class="foot">
-  <div><img src="mark.png" alt="" width="24" height="24"> <b>Shotgun</b> · Finally, a useful passenger.</div>
-  <div class="links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="https://www.reddit.com/r/shotgungauges/" target="_blank" rel="noopener">r/shotgungauges</a><a href="mailto:tj@technically-working.com">Contact</a><a href="https://technically-working.com/">Technically Working LLC</a></div>
-  <p class="fine">For information only. Shotgun is not a safety system. Don't use your phone while driving. Shotgun is not affiliated with any vehicle manufacturer. Vehicle signal data adapted from the OBDb, CC BY-SA 4.0.</p>
-</footer>
-
-<script src="app.js?v=5"></script>
-</body>
-</html>
+<footer><p>Phone screens show demo data. Available gauges depend on your car. Shotgun gives general information, not a diagnosis. CarPlay and iPhone are trademarks of Apple Inc.</p>
+<a href="https://www.reddit.com/r/shotgungauges/">Reddit</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:tj@technically-working.com">Contact</a><p style="margin-top:16px">© 2026 Technically Working LLC</p></footer></section>
+<script>
+(function(){var n=document.querySelector('nav'),s=[].slice.call(document.querySelectorAll('section'));
+function f(){var c=s.filter(function(e){var b=e.getBoundingClientRect();return b.top<=28&&b.bottom>28})[0];n.classList.toggle('on-dark',!!c&&/dark|ink|blue/.test(c.className));n.classList.toggle('on-blue',!!c&&/blue/.test(c.className))}
+addEventListener('scroll',f,{passive:true});f()})();
+</script></body></html>

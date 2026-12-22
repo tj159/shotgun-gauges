@@ -52,7 +52,7 @@ footer{background:#000;color:#A3ABB8;font-size:13px;line-height:1.6;padding:28px
 .island{width:min(560px,100%);margin:clamp(52px,7vw,88px) auto 0;border-radius:64px 64px 0 0;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 @media(max-width:600px){.hero picture img{width:min(420px,100%)}.island{border-radius:44px 44px 0 0}}
 .widgets{display:flex;justify-content:center;gap:24px;width:min(920px,100%);margin:clamp(52px,7vw,88px) auto 0}
-.widgets img{min-width:0;filter:drop-shadow(0 18px 36px rgba(31,35,41,.18))}.widgets img:first-child{flex:817 1 0}.widgets img:last-child{flex:382 1 0}
+.widgets img{min-width:0;filter:drop-shadow(0 18px 36px rgba(31,35,41,.18))}.widgets img:first-child{flex:1092 1 0}.widgets img:last-child{flex:510 1 0}
 @media(max-width:600px){.widgets{flex-direction:column;align-items:center;gap:20px}.widgets img:first-child,.widgets img:last-child{flex:none}.widgets img:last-child{width:47%}}
 /* full-page snap sections */
 html{scroll-snap-type:y mandatory}
@@ -80,8 +80,14 @@ ol{width:min(980px,100%);margin-top:clamp(24px,5svh,64px);display:grid;grid-temp
 li{padding:clamp(12px,2.6svh,26px) 0;font-size:clamp(20px,2.3vw,28px)}li:nth-child(3){border:0}li small{font-size:15px}
 .end{padding-bottom:0}.end .copy{margin:auto 0}footer{background:none;padding:20px 0 24px}
 @media(max-width:760px){
-.split{display:flex;padding-bottom:0;justify-content:space-between;text-align:center;gap:24px}.split .copy{order:0;margin:auto 0}.split .sub{margin-left:auto}
-.split .shot{height:auto;width:min(330px,80vw);margin-bottom:calc(-1*max(0px,min(330px,80vw)*2.174 - (100svh - 330px)))}
+.split{display:flex;height:100vh;height:100svh;padding-bottom:0;justify-content:space-between;text-align:center;gap:24px}.split .copy{order:0;margin:auto 0}.split .sub{margin-left:auto}
+.split .copy{margin:0;padding:clamp(8px,4svh,48px) 0 0}
+/* On phones each screenshot is cropped to the part the headline talks about, and fills what's left of the screen. */
+.split .shot{--w:min(420px,calc(100vw - 44px));width:var(--w);height:auto;min-height:0;object-fit:cover;animation:none}
+.split .lock{flex:0 1 calc(var(--w)*1.15);margin:auto 0 24px;object-position:50% 100%;border-radius:0 0 44px 44px;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.split .code{flex:0 1 calc(var(--w)*1.8);object-position:0 calc(var(--w)*-.34);border-radius:28px 28px 0 0}
+.split .log{flex:0 1 calc(var(--w)*2.15);object-position:0 0;border-radius:0}
+.split picture{display:contents}
 .hero{padding-left:22px;padding-right:22px}.hero>:not(picture){margin-left:0;margin-right:0}
 .hero picture img{width:min(420px,calc(100vw - 24px),calc((100svh - 370px - var(--gap))*.822))}
 .island{height:auto;width:min(420px,100%)}
@@ -104,19 +110,19 @@ ol{display:block}li{font-size:20px;padding:11px 0}li:nth-child(3){border-bottom:
 
 <section class="split ink"><div class="copy"><h2>On your Lock Screen, too.</h2>
 <p class="sub">No CarPlay? Your iPhone shows the same gauges.</p></div>
-<img class="shot" src="media/lock.webp" width="920" height="2000" alt="iPhone Lock Screen with nine live Shotgun gauges. Coolant, transmission and oil temperatures are marked cold with a snowflake."></section>
+<img class="shot lock" src="media/lock.webp" width="920" height="2000" alt="iPhone Lock Screen with nine live Shotgun gauges. Coolant, transmission and oil temperatures are marked cold with a snowflake."></section>
 
 <section class="split flip"><div class="copy"><h2>Check engine, in plain English.</h2>
 <p class="sub">What the code means and how urgent it usually is.</p></div>
-<img class="shot" src="media/code.webp" width="900" height="1957" alt="Shotgun explaining trouble code P0442, a small fuel vapor leak"></section>
+<img class="shot code" src="media/code.webp" width="900" height="1957" alt="Shotgun explaining trouble code P0442, a small fuel vapor leak"></section>
 
 <section class="split blue"><div class="copy"><h2>Every drive, logged.</h2>
 <p class="sub">Miles, fuel and what it cost you.</p></div>
-<img class="shot" src="media/log.webp" width="900" height="1955" alt="Shotgun logbook with six months of fuel cost"></section>
+<picture><source media="(max-width:760px)" srcset="media/log-m.webp" width="1080" height="2324"><img class="shot log" src="media/log.webp" width="900" height="1955" alt="Shotgun logbook with six months of fuel cost and recent drives"></picture></section>
 
 <section class="haze"><h2>Your last drive, at a glance.</h2>
-<p class="sub">Home Screen widgets show your mpg, what the drive cost and how much fuel is left.</p>
-<div class="widgets"><img src="media/widget-m.webp" width="817" height="380" alt="Medium Shotgun widget: last drive 16.9 mpg, 102 miles, 1 hour 34 minutes, $17.85, fuel at 53 percent"><img src="media/widget-s.webp" width="382" height="380" alt="Small Shotgun widget: last drive 16.9 mpg, 102 miles, $17.85, fuel at 53 percent"></div></section>
+<p class="sub">Home Screen widgets show your mpg, how much fuel is left and what maintenance is due next.</p>
+<div class="widgets"><img src="media/widget-m.webp?v=2" width="1092" height="510" alt="Medium Shotgun widget: last drive 17.8 mpg, 9 percent above usual, fuel at 62 percent, oil change in 1,240 miles, and a graph of the last nine drives with the highest, average and lowest mpg"><img src="media/widget-s.webp?v=2" width="510" height="510" alt="Small Shotgun widget: the same drive, a small mpg graph, fuel at 62 percent and 1,240 miles to the next service"></div></section>
 
 <section id="compare"><h2>How it compares.</h2>
 <table class="cmp"><thead><tr><th><span hidden>Feature</span></th><th class="us">Shotgun</th><th>Most OBD apps</th><th>Add-on gauges</th></tr></thead><tbody>
